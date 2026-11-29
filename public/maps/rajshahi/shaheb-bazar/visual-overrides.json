@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "mapId": "shaheb-bazar",
+  "description": "Visual and custom GLB landmark overrides for Shaheb Bazar, Rajshahi. Set modelUrl to a valid .glb path in /assets/landmarks/ to replace procedural buildings.",
+  "heightOverrides": {},
+  "landmarks": [
+    {
+      "id": "way-440309809",
+      "osmId": 440309809,
+      "name": "Shaheb Bazar Boro Masjid",
+      "modelUrl": null,
+      "position": { "x": 16.04, "y": 0, "z": 55.06 },
+      "rotationY": 0,
+      "scale": 1.0,
+      "verticalOffset": 0,
+      "collision": "polygon",
+      "provenance": "OpenStreetMap way/440309809 (procedural L2 civic fallback until custom GLB authored)",
+      "license": "Procedural Project Padma fallback"
+    },
+    {
+      "id": "way-1058430446",
+      "osmId": 1058430446,
+      "name": "Govt. Promothnath Girls' High School",
+      "modelUrl": null,
+      "position": { "x": 223.22, "y": 0, "z": -10.04 },
+      "rotationY": 0,
+      "scale": 1.0,
+      "verticalOffset": 0,
+      "collision": "polygon",
+      "provenance": "OpenStreetMap way/1058430446 (procedural L2 civic fallback until custom GLB authored)",
+      "license": "Procedural Project Padma fallback"
+    }
+  ]
+}

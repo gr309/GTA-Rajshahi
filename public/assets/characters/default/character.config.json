@@ -1,0 +1,42 @@
+{
+  "name": "Quaternius UAL Standard Humanoid",
+  "version": "1.0",
+  "modelUrl": "/assets/characters/default/character.glb",
+  "targetHeight": 1.8,
+  "facingOffsetYaw": 0,
+  "animationClips": {
+    "IDLE": {
+      "clip": "Idle_Loop",
+      "speed": 1.0,
+      "loop": true
+    },
+    "WALK": {
+      "clip": "Walk_Loop",
+      "speed": 1.15,
+      "loop": true,
+      "referenceSpeed": 2.5
+    },
+    "RUN": {
+      "clip": "Sprint_Loop",
+      "speed": 1.05,
+      "loop": true,
+      "referenceSpeed": 5.5
+    },
+    "JUMP": {
+      "clip": "Jump_Start",
+      "speed": 1.5,
+      "loop": false
+    },
+    "FALL": {
+      "clip": "Jump_Loop",
+      "speed": 1.0,
+      "loop": true
+    },
+    "LAND": {
+      "clip": "Jump_Land",
+      "speed": 1.8,
+      "loop": false
+    }
+  },
+  "separateAnimations": {}
+}

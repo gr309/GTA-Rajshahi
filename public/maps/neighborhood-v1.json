@@ -1,0 +1,376 @@
+{
+  "version": "1.0",
+  "name": "Padma Para",
+  "city": "Rajshahi",
+  "bounds": {
+    "width": 200,
+    "depth": 200
+  },
+  "roads": [
+    {
+      "id": "padma-road",
+      "name": "Padma Road",
+      "axis": "x",
+      "position": 0,
+      "start": -98,
+      "end": 98,
+      "width": 10,
+      "footpathWidth": 2.5,
+      "hasCenterLine": true
+    },
+    {
+      "id": "station-road",
+      "name": "Station Road",
+      "axis": "z",
+      "position": 0,
+      "start": -98,
+      "end": 98,
+      "width": 10,
+      "footpathWidth": 2.5,
+      "hasCenterLine": true
+    },
+    {
+      "id": "bazar-lane",
+      "name": "Bazar Lane",
+      "axis": "z",
+      "position": -52,
+      "start": -94,
+      "end": 94,
+      "width": 7,
+      "footpathWidth": 2.0,
+      "hasCenterLine": false
+    },
+    {
+      "id": "college-street",
+      "name": "College Street",
+      "axis": "x",
+      "position": 52,
+      "start": -94,
+      "end": 94,
+      "width": 7,
+      "footpathWidth": 2.0,
+      "hasCenterLine": false
+    }
+  ],
+  "buildings": [
+    {
+      "id": "B01",
+      "name": "Padma Tea Corner",
+      "x": -18,
+      "z": -17,
+      "width": 12,
+      "depth": 10,
+      "floors": 3,
+      "facing": "south",
+      "wallColor": "#e7d8c1",
+      "trimColor": "#b85d43",
+      "shop": {
+        "titleBn": "পদ্মা টি স্টল",
+        "titleEn": "PADMA TEA STALL",
+        "signBg": "#165b33",
+        "signText": "#fff5d6",
+        "awningColor": "#c94c38"
+      }
+    },
+    {
+      "id": "B02",
+      "name": "Rajshahi Book House",
+      "x": -35,
+      "z": -17,
+      "width": 13,
+      "depth": 11,
+      "floors": 2,
+      "facing": "south",
+      "wallColor": "#d7e0dc",
+      "trimColor": "#4c6b66",
+      "shop": {
+        "titleBn": "রাজশাহী বুক হাউস",
+        "titleEn": "RAJSHAHI BOOK HOUSE",
+        "signBg": "#1c3d6e",
+        "signText": "#ffffff",
+        "awningColor": "#2d5f9e"
+      }
+    },
+    {
+      "id": "B03",
+      "name": "Barendra Pharmacy",
+      "x": 19,
+      "z": -17,
+      "width": 14,
+      "depth": 10,
+      "floors": 3,
+      "facing": "south",
+      "wallColor": "#ece8df",
+      "trimColor": "#2e7d5b",
+      "shop": {
+        "titleBn": "বরেন্দ্র ফার্মেসি",
+        "titleEn": "BARENDRA PHARMACY",
+        "signBg": "#0f6e4b",
+        "signText": "#ffffff",
+        "awningColor": "#218762"
+      }
+    },
+    {
+      "id": "B04",
+      "name": "Silk City Apartments",
+      "x": 68,
+      "z": -22,
+      "width": 22,
+      "depth": 16,
+      "floors": 5,
+      "facing": "south",
+      "wallColor": "#d9a087",
+      "trimColor": "#8c4a36",
+      "brickStyle": true,
+      "shop": null
+    },
+    {
+      "id": "B05",
+      "name": "Mango Grove Superstore",
+      "x": 19,
+      "z": 18,
+      "width": 14,
+      "depth": 11,
+      "floors": 2,
+      "facing": "north",
+      "wallColor": "#efe0bc",
+      "trimColor": "#b87a24",
+      "shop": {
+        "titleBn": "আম বাগান স্টোর",
+        "titleEn": "MANGO GROVE STORE",
+        "signBg": "#b35812",
+        "signText": "#fff9e6",
+        "awningColor": "#d97a26"
+      }
+    },
+    {
+      "id": "B06",
+      "name": "Padma Electronics",
+      "x": 40,
+      "z": 18.5,
+      "width": 16,
+      "depth": 12,
+      "floors": 3,
+      "facing": "north",
+      "wallColor": "#d7dde4",
+      "trimColor": "#3e5770",
+      "shop": {
+        "titleBn": "পদ্মা ইলেকট্রনিক্স",
+        "titleEn": "PADMA ELECTRONICS",
+        "signBg": "#1e2e47",
+        "signText": "#f8d35c",
+        "awningColor": "#365078"
+      }
+    },
+    {
+      "id": "B07",
+      "name": "Mohanagar Bakery",
+      "x": -18,
+      "z": 17.5,
+      "width": 13,
+      "depth": 10,
+      "floors": 2,
+      "facing": "north",
+      "wallColor": "#f0d4c3",
+      "trimColor": "#9d4635",
+      "shop": {
+        "titleBn": "মহানগর বেকারি",
+        "titleEn": "MOHANAGAR BAKERY",
+        "signBg": "#7a231c",
+        "signText": "#ffe9c7",
+        "awningColor": "#b54033"
+      }
+    },
+    {
+      "id": "B08",
+      "name": "Varendra Tailors",
+      "x": -36,
+      "z": 18.5,
+      "width": 12,
+      "depth": 12,
+      "floors": 3,
+      "facing": "north",
+      "wallColor": "#dfe5cf",
+      "trimColor": "#5c7046",
+      "shop": {
+        "titleBn": "বরেন্দ্র বস্ত্রালয়",
+        "titleEn": "VARENDRA TAILORS",
+        "signBg": "#443063",
+        "signText": "#f7ecff",
+        "awningColor": "#63468a"
+      }
+    },
+    {
+      "id": "B09",
+      "name": "Green View Residence",
+      "x": -73,
+      "z": -22,
+      "width": 18,
+      "depth": 16,
+      "floors": 4,
+      "facing": "east",
+      "wallColor": "#cfdfcf",
+      "trimColor": "#4f6f52",
+      "shop": null
+    },
+    {
+      "id": "B10",
+      "name": "Bazar Hardware & Paint",
+      "x": -71,
+      "z": -54,
+      "width": 14,
+      "depth": 12,
+      "floors": 2,
+      "facing": "east",
+      "wallColor": "#e3d6c4",
+      "trimColor": "#7f5539",
+      "shop": {
+        "titleBn": "বাজার হার্ডওয়্যার",
+        "titleEn": "BAZAR HARDWARE",
+        "signBg": "#8a3319",
+        "signText": "#ffffff",
+        "awningColor": "#3e6582"
+      }
+    },
+    {
+      "id": "B11",
+      "name": "Padma Coaching Academy",
+      "x": 68,
+      "z": -62,
+      "width": 20,
+      "depth": 14,
+      "floors": 4,
+      "facing": "south",
+      "wallColor": "#e4dfd2",
+      "trimColor": "#355c7d",
+      "shop": {
+        "titleBn": "পদ্মা একাডেমি",
+        "titleEn": "PADMA ACADEMY",
+        "signBg": "#24476e",
+        "signText": "#ffefba",
+        "awningColor": "#315f94"
+      }
+    },
+    {
+      "id": "B12",
+      "name": "College Gate Cafe",
+      "x": 21,
+      "z": 71,
+      "width": 15,
+      "depth": 12,
+      "floors": 2,
+      "facing": "north",
+      "wallColor": "#ebd9c5",
+      "trimColor": "#964f33",
+      "shop": {
+        "titleBn": "কলেজ গেট ক্যাফে",
+        "titleEn": "COLLEGE GATE CAFE",
+        "signBg": "#4e2a1e",
+        "signText": "#ffe8c2",
+        "awningColor": "#8c4b32"
+      }
+    },
+    {
+      "id": "B13",
+      "name": "Brick Heritage House",
+      "x": -24,
+      "z": 72,
+      "width": 16,
+      "depth": 14,
+      "floors": 3,
+      "facing": "north",
+      "wallColor": "#b85c44",
+      "trimColor": "#7a3525",
+      "brickStyle": true,
+      "shop": null
+    },
+    {
+      "id": "B14",
+      "name": "Janata General Store",
+      "x": -71,
+      "z": 70,
+      "width": 13,
+      "depth": 11,
+      "floors": 2,
+      "facing": "east",
+      "wallColor": "#e5ddc6",
+      "trimColor": "#5b7548",
+      "shop": {
+        "titleBn": "জনতা স্টোর",
+        "titleEn": "JANATA STORE",
+        "signBg": "#265c3b",
+        "signText": "#ffffff",
+        "awningColor": "#c95b36"
+      }
+    }
+  ],
+  "parks": [
+    {
+      "id": "padma-udyan",
+      "name": "Padma Udyan",
+      "x": 31,
+      "z": -45,
+      "width": 32,
+      "depth": 24
+    }
+  ],
+  "trees": [
+    { "x": -10, "z": -9.5, "scale": 1.05, "variant": "mango" },
+    { "x": -26, "z": -9.5, "scale": 0.95, "variant": "neem" },
+    { "x": -43, "z": -9.5, "scale": 1.1, "variant": "mango" },
+    { "x": 11, "z": -9.5, "scale": 1.0, "variant": "mango" },
+    { "x": 31, "z": -9.5, "scale": 1.15, "variant": "neem" },
+    { "x": 49, "z": -9.5, "scale": 1.05, "variant": "mango" },
+    { "x": 72, "z": -9.5, "scale": 1.1, "variant": "neem" },
+    { "x": 88, "z": -9.5, "scale": 0.95, "variant": "mango" },
+
+    { "x": -10, "z": 9.5, "scale": 1.0, "variant": "neem" },
+    { "x": -27, "z": 9.5, "scale": 1.1, "variant": "mango" },
+    { "x": -43, "z": 9.5, "scale": 0.9, "variant": "neem" },
+    { "x": 11, "z": 9.5, "scale": 1.05, "variant": "mango" },
+    { "x": 30, "z": 9.5, "scale": 0.95, "variant": "neem" },
+    { "x": 54, "z": 9.5, "scale": 1.15, "variant": "mango" },
+    { "x": 76, "z": 9.5, "scale": 1.0, "variant": "neem" },
+
+    { "x": -9.5, "z": -31, "scale": 1.1, "variant": "mango" },
+    { "x": -9.5, "z": -52, "scale": 1.2, "variant": "banyan" },
+    { "x": -9.5, "z": -74, "scale": 1.0, "variant": "neem" },
+    { "x": 9.5, "z": -28, "scale": 1.05, "variant": "neem" },
+    { "x": 9.5, "z": -66, "scale": 1.15, "variant": "mango" },
+    { "x": 9.5, "z": -84, "scale": 1.0, "variant": "neem" },
+
+    { "x": -9.5, "z": 31, "scale": 1.0, "variant": "mango" },
+    { "x": -9.5, "z": 68, "scale": 1.1, "variant": "neem" },
+    { "x": 9.5, "z": 34, "scale": 1.05, "variant": "mango" },
+    { "x": 9.5, "z": 82, "scale": 1.1, "variant": "neem" },
+
+    { "x": -60, "z": -12, "scale": 1.0, "variant": "mango" },
+    { "x": -60, "z": -38, "scale": 1.1, "variant": "neem" },
+    { "x": -60, "z": 28, "scale": 1.05, "variant": "mango" },
+    { "x": -60, "z": 84, "scale": 1.0, "variant": "neem" },
+
+    { "x": 18, "z": -53, "scale": 1.15, "variant": "mango" },
+    { "x": 44, "z": -53, "scale": 1.2, "variant": "banyan" },
+    { "x": 18, "z": -37, "scale": 1.05, "variant": "neem" },
+    { "x": 44, "z": -37, "scale": 1.1, "variant": "mango" },
+
+    { "x": 62, "z": 28, "scale": 1.25, "variant": "banyan" },
+    { "x": 78, "z": 32, "scale": 1.1, "variant": "mango" },
+    { "x": -28, "z": -48, "scale": 1.2, "variant": "banyan" },
+    { "x": -80, "z": 24, "scale": 1.15, "variant": "mango" },
+    { "x": 58, "z": 74, "scale": 1.15, "variant": "neem" }
+  ],
+  "roadSigns": [
+    { "x": 8.2, "z": -8.2, "rotY": -2.35, "label": "PADMA CHOWK", "sub": "Station Rd ↔ Padma Rd" },
+    { "x": -45.5, "z": 8.2, "rotY": 0.78, "label": "BAZAR MORE", "sub": "Bazar Lane" },
+    { "x": 8.2, "z": 45.5, "rotY": -0.78, "label": "COLLEGE MORE", "sub": "College Street" }
+  ],
+  "benches": [
+    { "x": 24, "z": -45, "rotY": 1.57 },
+    { "x": 38, "z": -45, "rotY": -1.57 },
+    { "x": 31, "z": -38, "rotY": 3.14 },
+    { "x": 31, "z": -52, "rotY": 0 },
+    { "x": -14, "z": -8.8, "rotY": 0 },
+    { "x": 16, "z": 8.8, "rotY": 3.14 }
+  ]
+}

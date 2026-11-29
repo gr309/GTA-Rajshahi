@@ -1,0 +1,38 @@
+{
+  "id": "shaheb-bazar",
+  "name": "Shaheb Bazar (Zero Point)",
+  "city": "Rajshahi",
+  "generatedAt": "2026-11-29T09:54:37.034Z",
+  "origin": {
+    "lat": 24.365344,
+    "lon": 88.599947,
+    "name": "Shaheb Bazar Zero Point"
+  },
+  "dimensionsMeters": {
+    "width": 500,
+    "depth": 500
+  },
+  "boundingBox": {
+    "south": 24.363086938999942,
+    "west": 88.59748162953892,
+    "north": 24.36760106100006,
+    "east": 88.60241237046108
+  },
+  "source": "OpenStreetMap via Overpass API",
+  "downloadedAt": "2026-11-29T09:52:36.893Z",
+  "license": "ODbL 1.0 (© OpenStreetMap contributors)",
+  "stats": {
+    "roads": 50,
+    "intersections": 55,
+    "buildings": 836,
+    "parks": 1,
+    "waterBodies": 2,
+    "osmTrees": 0,
+    "landmarks": 26,
+    "roadsWithMeasuredWidth": 0,
+    "roadsWithLanesTag": 6,
+    "buildingsWithMeasuredHeight": 0,
+    "buildingsWithOsmLevels": 0,
+    "buildingsWithEstimatedHeight": 836
+  }
+}
