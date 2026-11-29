@@ -1,0 +1,33 @@
+{
+  "id": "auto-rickshaw",
+  "name": "Electric Auto-Rickshaw",
+  "category": "auto-rickshaw",
+  "modelUrl": null,
+  "dimensions": { "width": 1.38, "height": 1.78, "length": 2.75 },
+  "wheelRadius": 0.24,
+  "wheelbase": 1.9,
+  "maxSpeedKmh": 35,
+  "reverseMaxKmh": 12,
+  "acceleration": 5.8,
+  "brakeDecel": 13.0,
+  "handbrakeDecel": 18.0,
+  "rollingDrag": 1.6,
+  "maxSteerAngle": 0.62,
+  "steerSpeed": 4.2,
+  "highSpeedSteerFactor": 0.72,
+  "lateralGrip": 9.5,
+  "driverSeat": { "x": 0, "y": 0.08, "z": 0.48 },
+  "exitOffsets": [
+    { "x": -1.25, "y": 0, "z": 0.35 },
+    { "x": 1.25, "y": 0, "z": 0.35 },
+    { "x": 0, "y": 0, "z": -2.1 }
+  ],
+  "camera": {
+    "chaseDistance": 4.6,
+    "chaseHeight": 2.1,
+    "nearDistance": 3.4,
+    "nearHeight": 1.75,
+    "driverOffset": { "x": 0, "y": 1.38, "z": 0.55 }
+  },
+  "audio": { "type": "electric", "baseFreq": 95, "maxFreq": 280, "hornFreq": [420, 520] }
+}

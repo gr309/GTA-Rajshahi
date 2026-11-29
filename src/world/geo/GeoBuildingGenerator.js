@@ -24,9 +24,10 @@ export class GeoBuildingGenerator {
    * Returns outward normal (nx, nz), midpoint, length, and Three.js Y rotation.
    * @param {Array<[number, number]>} outer CCW ring in XZ
    */
-  static findPrimaryFacadeEdge(outer) {
-    let bestLen = 0;
+  static findPrimaryFacadeEdge(outer, roads = []) {
+    let bestScore = -Infinity;
     let best = null;
+    const majorRoads = (roads ?? []).filter((r) => !r.isFootway);
 
     for (let i = 0; i < outer.length; i += 1) {
       const [ax, az] = outer[i];
@@ -34,18 +35,53 @@ export class GeoBuildingGenerator {
       const dx = bx - ax;
       const dz = bz - az;
       const len = Math.hypot(dx, dz);
-      if (len > bestLen) {
-        bestLen = len;
-        // For CCW outer ring in XZ, outward normal is (+dz, -dx) / len
-        const nx = dz / (len || 1);
-        const nz = -dx / (len || 1);
+      if (len < 1.0) continue;
+
+      // For CCW outer ring in XZ, outward normal is (+dz, -dx) / len
+      const nx = dz / len;
+      const nz = -dx / len;
+      const midX = (ax + bx) * 0.5;
+      const midZ = (az + bz) * 0.5;
+
+      let score = len;
+      if (majorRoads.length > 0 && len >= 3.8) {
+        let minRoadDist = Infinity;
+        let facesRoadBonus = 0;
+        for (let r = 0; r < majorRoads.length; r += 1) {
+          const road = majorRoads[r];
+          const pts = road.points;
+          if (!pts || pts.length < 2) continue;
+          const prio = road.priority ?? 1;
+          for (let k = 0; k < pts.length - 1; k += 1) {
+            const [rx1, rz1] = pts[k];
+            const [rx2, rz2] = pts[k + 1];
+            const rdx = rx2 - rx1;
+            const rdz = rz2 - rz1;
+            const rLenSq = rdx * rdx + rdz * rdz || 1;
+            const t = Math.max(0, Math.min(1, ((midX - rx1) * rdx + (midZ - rz1) * rdz) / rLenSq));
+            const cx = rx1 + t * rdx;
+            const cz = rz1 + t * rdz;
+            const d = Math.hypot(cx - midX, cz - midZ) - (road.width ?? 6) * 0.5;
+            if (d < minRoadDist) {
+              const distVecLen = Math.hypot(cx - midX, cz - midZ) || 1;
+              const dot = (nx * (cx - midX) + nz * (cz - midZ)) / distVecLen;
+              minRoadDist = d;
+              facesRoadBonus = dot > 0.25 ? (30 / Math.max(1.5, d + 1.5)) * (1 + prio * 0.2) : -12;
+            }
+          }
+        }
+        score = len * 0.35 + facesRoadBonus;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
         best = {
           ax,
           az,
           bx,
           bz,
-          midX: (ax + bx) * 0.5,
-          midZ: (az + bz) * 0.5,
+          midX,
+          midZ,
           nx,
           nz,
           len,
@@ -60,8 +96,10 @@ export class GeoBuildingGenerator {
    * Build L1/L2/L3 buildings and register exact spatial polygon colliders.
    * @param {Array<object>} buildings
    * @param {Map<string, { root: THREE.Group, entry: object }>} [customLandmarks]
+   * @param {Array<object>} [roads]
    */
-  build(buildings, customLandmarks = new Map()) {
+  build(buildings, customLandmarks = new Map(), roads = []) {
+    this._roads = roads;
     /** @type {Map<string, { color: string, isBrick: boolean, geos: THREE.BufferGeometry[] }>} */
     const wallBuckets = new Map();
     const roofGeos = [];
@@ -153,13 +191,36 @@ export class GeoBuildingGenerator {
       this.group.add(mesh);
     }
 
-    // Merge flat roof slabs
+    // Merge flat roof slabs with weathered concrete texture
     if (roofGeos.length > 0) {
       const mergedRoofs = mergeGeometries(roofGeos, false);
       for (const g of roofGeos) g.dispose();
       if (mergedRoofs) {
+        const roofTex = this.assets.getCanvasTexture(
+          'geo-roof-concrete-tex',
+          (ctx, canvas) => {
+            ctx.fillStyle = '#8b857a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < 1600; i += 1) {
+              const x = (i * 67 + 19) % canvas.width;
+              const y = (i * 113 + 31) % canvas.height;
+              ctx.fillStyle = i % 2 === 0 ? 'rgba(65, 62, 58, 0.18)' : 'rgba(165, 160, 150, 0.16)';
+              ctx.fillRect(x, y, 5, 4);
+            }
+            ctx.strokeStyle = 'rgba(50, 48, 44, 0.12)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+          },
+          { width: 256, height: 256, repeatX: 1, repeatY: 1 }
+        );
         const roofMat = this.assets.getMaterial('geo-roof-mat', () => {
-          return new THREE.MeshStandardMaterial({ color: 0x7c7870, roughness: 0.94 });
+          return new THREE.MeshStandardMaterial({
+            map: roofTex,
+            bumpMap: roofTex,
+            bumpScale: 0.025,
+            roughness: 0.94,
+            metalness: 0.02,
+          });
         });
         const roofMesh = new THREE.Mesh(mergedRoofs, roofMat);
         roofMesh.castShadow = true;
@@ -263,8 +324,8 @@ export class GeoBuildingGenerator {
       stairRooms.push({ x: cx + 1.2, y: roofY + 1.0, z: cz + 0.8, rotY: 0 });
     }
 
-    // 3. Edge-aligned facade details along primary edge
-    const edge = GeoBuildingGenerator.findPrimaryFacadeEdge(outer);
+    // 3. Edge-aligned facade details oriented toward nearest road front
+    const edge = GeoBuildingGenerator.findPrimaryFacadeEdge(outer, this._roads);
     if (!edge || edge.len < 4.5) return;
 
     const floors = b.floors ?? 2;
@@ -473,6 +534,12 @@ export class GeoBuildingGenerator {
       const targetNorm = ny > 0.5 ? roofNorm : wallNorm;
       const targetUv = ny > 0.5 ? roofUv : wallUv;
 
+      const triNx = (norm.getX(i) + norm.getX(i + 1) + norm.getX(i + 2)) / 3;
+      const triNz = (norm.getZ(i) + norm.getZ(i + 1) + norm.getZ(i + 2)) / 3;
+      const tLen = Math.hypot(triNx, triNz) || 1;
+      const tx = -triNz / tLen;
+      const tz = triNx / tLen;
+
       for (let v = 0; v < 3; v += 1) {
         const idx = i + v;
         const px = pos.getX(idx);
@@ -485,8 +552,8 @@ export class GeoBuildingGenerator {
         if (ny > 0.5) {
           targetUv.push(px * 0.1, pz * 0.1);
         } else {
-          const nx = Math.abs(norm.getX(idx));
-          const uCoord = nx > 0.5 ? pz : px;
+          // Project along wall tangent so oblique facades have distortion-free UVs
+          const uCoord = px * tx + pz * tz;
           targetUv.push(uCoord * 0.16, py / 3.2);
         }
       }
@@ -510,12 +577,22 @@ export class GeoBuildingGenerator {
   }
 
   _getFacadeMaterial(key, colorHex, isBrick) {
-    return this.assets.getMaterial(`geo-facade-${key}`, () => {
+    return this.assets.getMaterial(`geo-facade-v2-${key}`, () => {
       const tex = this.assets.getCanvasTexture(
-        `geo-facade-tex-${key}`,
+        `geo-facade-tex-v2-${key}`,
         (ctx, canvas) => {
           ctx.fillStyle = colorHex;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Subtle non-periodic plaster weathering using hash PRNG
+          for (let i = 0; i < 650; i += 1) {
+            const h1 = Math.abs(Math.sin(i * 12.9898 + 1.23) * 43758.5453) % 1;
+            const h2 = Math.abs(Math.sin(i * 78.233 + 4.56) * 28461.1234) % 1;
+            const sx = Math.floor(h1 * canvas.width);
+            const sy = Math.floor(h2 * canvas.height);
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(30, 26, 22, 0.05)' : 'rgba(255, 252, 246, 0.05)';
+            ctx.fillRect(sx, sy, 3, 2);
+          }
 
           if (isBrick) {
             ctx.strokeStyle = 'rgba(70, 28, 18, 0.25)';
@@ -528,23 +605,31 @@ export class GeoBuildingGenerator {
             }
           }
 
-          ctx.fillStyle = 'rgba(40, 35, 30, 0.18)';
-          ctx.fillRect(0, canvas.height - 14, canvas.width, 14);
+          ctx.fillStyle = 'rgba(40, 35, 30, 0.22)';
+          ctx.fillRect(0, canvas.height - 16, canvas.width, 16);
 
           for (const wx of [34, 154]) {
             // Chajja sunshade overhang shadow
-            ctx.fillStyle = 'rgba(20, 20, 20, 0.28)';
-            ctx.fillRect(wx - 8, 42, 84, 14);
+            ctx.fillStyle = 'rgba(20, 20, 20, 0.34)';
+            ctx.fillRect(wx - 8, 40, 84, 16);
 
-            // Recessed window pane
-            ctx.fillStyle = '#263f54';
+            // Recessed window pane (glossier sky-tinted glass)
+            const glassGrad = ctx.createLinearGradient(0, 56, 0, 164);
+            glassGrad.addColorStop(0, '#365874');
+            glassGrad.addColorStop(1, '#1a2d3d');
+            ctx.fillStyle = glassGrad;
             ctx.fillRect(wx, 56, 68, 108);
 
-            // Window frame & sill
-            ctx.strokeStyle = 'rgba(240, 236, 228, 0.65)';
+            // Vertical center mullion
+            ctx.fillStyle = 'rgba(225, 222, 214, 0.72)';
+            ctx.fillRect(wx + 32, 56, 4, 108);
+            ctx.fillRect(wx, 106, 68, 4);
+
+            // Window frame & concrete sill
+            ctx.strokeStyle = 'rgba(240, 236, 228, 0.75)';
             ctx.lineWidth = 4;
             ctx.strokeRect(wx, 56, 68, 108);
-            ctx.fillStyle = 'rgba(220, 214, 204, 0.7)';
+            ctx.fillStyle = 'rgba(220, 214, 204, 0.8)';
             ctx.fillRect(wx - 4, 164, 76, 8);
           }
         },
@@ -553,10 +638,27 @@ export class GeoBuildingGenerator {
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
 
+      // Shared facade roughness map: walls rough (~0.9), glass windows smooth (~0.22) for sky reflections
+      const roughTex = this.assets.getCanvasTexture(
+        'geo-facade-roughness-v2',
+        (ctx, canvas) => {
+          ctx.fillStyle = '#ebebeb';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#383838';
+          for (const wx of [34, 154]) {
+            ctx.fillRect(wx, 56, 68, 108);
+          }
+        },
+        { width: 256, height: 256, repeatX: 1, repeatY: 1 }
+      );
+      roughTex.wrapS = THREE.RepeatWrapping;
+      roughTex.wrapT = THREE.RepeatWrapping;
+
       return new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: isBrick ? 0.9 : 0.84,
-        metalness: 0.03,
+        roughnessMap: roughTex,
+        roughness: isBrick ? 0.94 : 0.88,
+        metalness: 0.05,
       });
     });
   }

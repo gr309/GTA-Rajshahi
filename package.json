@@ -11,7 +11,8 @@
     "test": "node --test tests/*.test.js",
     "map:download": "node scripts/maps/download-osm.mjs",
     "map:process": "node scripts/maps/process-osm.mjs",
-    "map:validate": "node scripts/maps/validate-map.mjs"
+    "map:validate": "node scripts/maps/validate-map.mjs",
+    "asset:validate": "node scripts/assets/validate-glb.mjs"
   },
   "dependencies": {
     "three": "^0.174.0"

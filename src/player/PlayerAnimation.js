@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { GAME_CONFIG } from '../config/game.config.js';
 
 /**
- * 6-state skeletal and procedural character animation controller:
- * States: IDLE, WALK, RUN, JUMP, FALL, LAND.
+ * Skeletal and procedural character animation controller:
+ * States: IDLE, WALK, RUN, JUMP, FALL, LAND, DRIVING.
  * Uses THREE.AnimationMixer with smooth crossfading, velocity-scaled
  * playback speeds to prevent foot sliding, and procedural fallback support.
  */
@@ -17,6 +17,7 @@ export class PlayerAnimation {
     this.state = 'IDLE';
     this.clipName = 'Procedural';
     this.isTransitioning = false;
+    this.drivingMode = false;
 
     this._cycle = 0;
     this._prevGrounded = true;
@@ -88,6 +89,7 @@ export class PlayerAnimation {
   /** Reset state machine immediately back to IDLE. */
   reset() {
     this.state = 'IDLE';
+    this.drivingMode = false;
     this._prevGrounded = true;
     this._airborneTime = 0;
     this._jumpElapsed = 0;
@@ -115,13 +117,26 @@ export class PlayerAnimation {
   }
 
   /**
+   * Toggle seated driving animation mode.
+   * @param {boolean} enabled
+   */
+  setDrivingMode(enabled) {
+    this.drivingMode = Boolean(enabled);
+    if (this.drivingMode && this.state !== 'DRIVING') {
+      this._transitionTo('DRIVING', 0.12);
+    } else if (!this.drivingMode && this.state === 'DRIVING') {
+      this._transitionTo('IDLE', 0.14);
+    }
+  }
+
+  /**
    * Advance state machine and update active mixer or procedural rig.
    * @param {number} dt
    */
   update(dt) {
     const animCfg = GAME_CONFIG.animation;
-    const grounded = this.player.grounded;
-    const speed = this.player.horizontalSpeed;
+    const grounded = this.drivingMode ? true : this.player.grounded;
+    const speed = this.drivingMode ? 0 : this.player.horizontalSpeed;
 
     if (this._transitionTimer > 0) {
       this._transitionTimer = Math.max(0, this._transitionTimer - dt);
@@ -158,6 +173,9 @@ export class PlayerAnimation {
    * Determine the desired animation state from physical velocity and ground state.
    */
   _evaluateNextState(dt, grounded, speed, animCfg) {
+    if (this.drivingMode) {
+      return 'DRIVING';
+    }
     const justLeftGround = this._prevGrounded && !grounded;
     const justLanded = !this._prevGrounded && grounded;
 
@@ -271,6 +289,21 @@ export class PlayerAnimation {
     if (!rig) return;
 
     const blend = Math.min(1, dt * 12);
+
+    if (this.state === 'DRIVING') {
+      rig.hips.position.y = THREE.MathUtils.lerp(rig.hips.position.y, 0.56, blend);
+      rig.torso.rotation.x = THREE.MathUtils.lerp(rig.torso.rotation.x, 0.08, blend);
+      rig.torso.rotation.y = THREE.MathUtils.lerp(rig.torso.rotation.y, 0, blend);
+      rig.leftHip.rotation.x = THREE.MathUtils.lerp(rig.leftHip.rotation.x, -1.25, blend);
+      rig.rightHip.rotation.x = THREE.MathUtils.lerp(rig.rightHip.rotation.x, -1.25, blend);
+      rig.leftKnee.rotation.x = THREE.MathUtils.lerp(rig.leftKnee.rotation.x, 1.35, blend);
+      rig.rightKnee.rotation.x = THREE.MathUtils.lerp(rig.rightKnee.rotation.x, 1.35, blend);
+      rig.leftShoulder.rotation.x = THREE.MathUtils.lerp(rig.leftShoulder.rotation.x, -0.82, blend);
+      rig.rightShoulder.rotation.x = THREE.MathUtils.lerp(rig.rightShoulder.rotation.x, -0.82, blend);
+      rig.leftForearm.rotation.x = THREE.MathUtils.lerp(rig.leftForearm.rotation.x, -0.45, blend);
+      rig.rightForearm.rotation.x = THREE.MathUtils.lerp(rig.rightForearm.rotation.x, -0.45, blend);
+      return;
+    }
 
     if (this.state === 'JUMP' || this.state === 'FALL') {
       const isRising = this.state === 'JUMP';

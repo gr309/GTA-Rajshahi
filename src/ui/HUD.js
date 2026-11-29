@@ -1,4 +1,5 @@
 import { Minimap } from './Minimap.js';
+import { VehicleHUD } from './VehicleHUD.js';
 
 /**
  * Minimal immersive in-game HUD:
@@ -67,6 +68,7 @@ export class HUD {
     this._stanceEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-stance'));
     this._attributionEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-attribution'));
     this.minimap = new Minimap(this.el);
+    this.vehicleHud = new VehicleHUD(this.el);
 
     this._lastUpdateTime = 0;
     this.setDevStatsVisible(this.showDevStats);
@@ -107,27 +109,60 @@ export class HUD {
   }
 
   /**
-   * Refresh HUD telemetry at ~10 Hz.
+   * Refresh HUD vehicle overlays at full rate and telemetry/minimap at ~10 Hz.
    */
   update(data) {
+    const {
+      dt = 0.016,
+      player,
+      animation,
+      fps,
+      frameTimeMs,
+      stats,
+      isDriving = false,
+      activeVehicle = null,
+      nearbyVehicle = null,
+      vehicleCameraMode = 'Chase',
+      vehicles = [],
+    } = data;
+
+    this.vehicleHud.update({
+      dt,
+      isDriving,
+      activeVehicle,
+      nearbyVehicle,
+      cameraMode: vehicleCameraMode,
+    });
+
     const now = performance.now();
     if (now - this._lastUpdateTime < 100) return;
     this._lastUpdateTime = now;
 
-    const { player, animation, fps, frameTimeMs, stats } = data;
+    if (isDriving && activeVehicle) {
+      const kmh = Math.abs(Math.round(activeVehicle.speedKmh));
+      this._stanceEl.textContent = `Rajshahi \u2022 Driving ${activeVehicle.config.name} (${kmh} km/h)`;
+      this.minimap.update(
+        activeVehicle.position.x,
+        activeVehicle.position.z,
+        activeVehicle.yaw,
+        vehicles,
+        activeVehicle
+      );
+    } else {
+      let stance = 'Idle';
+      if (!player.grounded) stance = 'Airborne';
+      else if (player.isRunning && player.horizontalSpeed > 3.0) stance = `Running (${player.horizontalSpeed.toFixed(1)} m/s)`;
+      else if (player.horizontalSpeed > 0.2) stance = `Walking (${player.horizontalSpeed.toFixed(1)} m/s)`;
 
-    let stance = 'Idle';
-    if (!player.grounded) stance = 'Airborne';
-    else if (player.isRunning && player.horizontalSpeed > 3.0) stance = `Running (${player.horizontalSpeed.toFixed(1)} m/s)`;
-    else if (player.horizontalSpeed > 0.2) stance = `Walking (${player.horizontalSpeed.toFixed(1)} m/s)`;
-
-    this._stanceEl.textContent = `Rajshahi \u2022 ${stance}`;
-    this.minimap.update(player.position.x, player.position.z, player.yaw);
+      this._stanceEl.textContent = `Rajshahi \u2022 ${stance}`;
+      this.minimap.update(player.position.x, player.position.z, player.yaw, vehicles, null);
+    }
 
     if (this.showDevStats) {
+      const targetPos = isDriving && activeVehicle ? activeVehicle.position : player.position;
       this._fpsEl.textContent = String(fps);
       this._msEl.textContent = `${frameTimeMs.toFixed(1)} ms`;
-      this._coordsEl.textContent = `${player.position.x.toFixed(1)}, ${player.position.y.toFixed(2)}, ${player.position.z.toFixed(1)}`;
+      this._coordsEl.textContent = `${targetPos.x.toFixed(1)}, ${targetPos.y.toFixed(2)}, ${targetPos.z.toFixed(1)}`;
       this._drawsEl.textContent = `${stats.calls} / ${(stats.triangles / 1000).toFixed(1)}k`;
 
       this._modelEl.textContent = player.modelStatus === 'loaded' ? 'GLB Loaded' : player.modelStatus;
@@ -138,12 +173,17 @@ export class HUD {
         this._clipEl.textContent = animation.clipName;
         this._blendEl.textContent = animation.isTransitioning ? 'Crossfading' : 'Steady';
       }
-      const groundLabel = player.grounded ? 'Grounded' : 'Airborne';
-      this._speedEl.textContent = `${player.horizontalSpeed.toFixed(1)} m/s (${groundLabel})`;
+      if (isDriving && activeVehicle) {
+        this._speedEl.textContent = `${Math.abs(activeVehicle.speedKmh).toFixed(1)} km/h (${activeVehicle.gearLabel})`;
+      } else {
+        const groundLabel = player.grounded ? 'Grounded' : 'Airborne';
+        this._speedEl.textContent = `${player.horizontalSpeed.toFixed(1)} m/s (${groundLabel})`;
+      }
     }
   }
 
   dispose() {
+    this.vehicleHud.dispose();
     this.minimap.dispose();
     this.el.remove();
   }

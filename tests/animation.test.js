@@ -80,12 +80,13 @@ test('PlayerAnimation transitions across IDLE, WALK, RUN, JUMP, FALL, LAND with 
     ]);
 
   const clips = [
-    makeClip('Idle_Loop', 2.0),
-    makeClip('Walk_Loop', 1.2),
-    makeClip('Sprint_Loop', 0.7),
-    makeClip('Jump_Start', 0.5),
-    makeClip('Jump_Loop', 1.5),
-    makeClip('Jump_Land', 0.6),
+    makeClip(charConfig.animationClips.IDLE.clip, 2.0),
+    makeClip(charConfig.animationClips.WALK.clip, 1.2),
+    makeClip(charConfig.animationClips.RUN.clip, 0.7),
+    makeClip(charConfig.animationClips.JUMP.clip, 0.5),
+    makeClip(charConfig.animationClips.FALL.clip, 1.5),
+    makeClip(charConfig.animationClips.LAND.clip, 0.6),
+    makeClip(charConfig.animationClips.DRIVING.clip, 1.6),
   ];
 
   const bindings = CharacterLoader.buildClipBindings(charConfig, clips);
@@ -99,34 +100,34 @@ test('PlayerAnimation transitions across IDLE, WALK, RUN, JUMP, FALL, LAND with 
   const anim = new PlayerAnimation(player);
   anim.initMixerFromPlayer();
   assert.equal(anim.state, 'IDLE');
-  assert.equal(anim.clipName, 'Idle_Loop');
+  assert.equal(anim.clipName, charConfig.animationClips.IDLE.clip);
 
   // Walk
   player.horizontalSpeed = 2.5;
   player.isRunning = false;
   anim.update(0.016);
   assert.equal(anim.state, 'WALK');
-  assert.equal(anim.clipName, 'Walk_Loop');
+  assert.equal(anim.clipName, charConfig.animationClips.WALK.clip);
 
   // Run
   player.horizontalSpeed = 5.5;
   player.isRunning = true;
   anim.update(0.016);
   assert.equal(anim.state, 'RUN');
-  assert.equal(anim.clipName, 'Sprint_Loop');
+  assert.equal(anim.clipName, charConfig.animationClips.RUN.clip);
 
   // Jump
   player.grounded = false;
   player.velocity.y = 7.4;
   anim.update(0.016);
   assert.equal(anim.state, 'JUMP');
-  assert.equal(anim.clipName, 'Jump_Start');
+  assert.equal(anim.clipName, charConfig.animationClips.JUMP.clip);
 
   // Fall
   player.velocity.y = -2.5;
   anim.update(0.25);
   assert.equal(anim.state, 'FALL');
-  assert.equal(anim.clipName, 'Jump_Loop');
+  assert.equal(anim.clipName, charConfig.animationClips.FALL.clip);
 
   // Land after sustained airtime
   player.grounded = true;
@@ -135,12 +136,12 @@ test('PlayerAnimation transitions across IDLE, WALK, RUN, JUMP, FALL, LAND with 
   player.isRunning = false;
   anim.update(0.016);
   assert.equal(anim.state, 'LAND');
-  assert.equal(anim.clipName, 'Jump_Land');
+  assert.equal(anim.clipName, charConfig.animationClips.LAND.clip);
 
   // Return to IDLE after land duration
   anim.update(0.3);
   assert.equal(anim.state, 'IDLE');
-  assert.equal(anim.clipName, 'Idle_Loop');
+  assert.equal(anim.clipName, charConfig.animationClips.IDLE.clip);
 
   // Reset & Dispose cleanly
   anim.reset();

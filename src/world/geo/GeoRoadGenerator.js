@@ -46,13 +46,13 @@ export class GeoRoadGenerator {
       const geo = this._buildRibbonGeometry(road.points, road.width, yLevel);
       if (geo) roadGeos.push(geo);
 
-      if ((road.priority ?? 1) >= 3) {
+      if ((road.priority ?? 1) >= 3 && !road.oneway) {
         this._collectCenterDashes(road.points, yLevel + 0.01, intersections, dashTransforms);
       }
 
       if ((road.priority ?? 1) >= 4) {
         this._collectRoadsideFootpaths(road, roads, intersections, buildings, footwayGeos, curbGeos);
-        this._collectCrosswalks(road, intersections, yLevel + 0.014, zebraTransforms);
+        this._collectCrosswalks(road, roads, intersections, yLevel + 0.014, zebraTransforms);
       }
     }
 
@@ -131,7 +131,7 @@ export class GeoRoadGenerator {
 
     // Zebra crosswalk stripes at major intersections
     if (zebraTransforms.length > 0) {
-      const zebraGeo = new THREE.PlaneGeometry(0.42, 1.9);
+      const zebraGeo = new THREE.PlaneGeometry(0.4, 1.45);
       zebraGeo.rotateX(-Math.PI / 2);
       const zebras = new THREE.InstancedMesh(
         zebraGeo,
@@ -263,10 +263,35 @@ export class GeoRoadGenerator {
     }
   }
 
-  _collectCrosswalks(road, intersections, y, out) {
+  _isSpotBlockedByOtherRoadOrInter(x, z, selfRoadId, allRoads, intersections, extraPad = 0.6) {
+    for (let rIdx = 0; rIdx < allRoads.length; rIdx += 1) {
+      const other = allRoads[rIdx];
+      if (other.id === selfRoadId || other.isFootway) continue;
+      const halfOther = other.width * 0.5 + extraPad;
+      for (let k = 0; k < other.points.length - 1; k += 1) {
+        const [ox1, oz1] = other.points[k];
+        const [ox2, oz2] = other.points[k + 1];
+        const odx = ox2 - ox1;
+        const odz = oz2 - oz1;
+        const oLenSq = odx * odx + odz * odz || 1;
+        const t = Math.max(0, Math.min(1, ((x - ox1) * odx + (z - oz1) * odz) / oLenSq));
+        if (Math.hypot(x - (ox1 + t * odx), z - (oz1 + t * odz)) < halfOther) {
+          return true;
+        }
+      }
+    }
+    for (let k = 0; k < intersections.length; k += 1) {
+      if (Math.hypot(x - intersections[k].x, z - intersections[k].z) < intersections[k].radius + 2.0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  _collectCrosswalks(road, allRoads, intersections, y, out) {
     const pts = road.points;
-    const span = Math.max(4.5, road.width - 1.6);
-    const stripes = Math.max(4, Math.floor(span / 1.05));
+    const span = Math.max(4.0, Math.min(8.0, road.width - 1.6));
+    const stripes = Math.max(4, Math.floor(span / 1.0));
     const step = span / stripes;
 
     for (let i = 0; i < pts.length - 1; i += 1) {
@@ -286,18 +311,43 @@ export class GeoRoadGenerator {
       for (const endIdx of [0, 1]) {
         const ex = endIdx === 0 ? ax : bx;
         const ez = endIdx === 0 ? az : bz;
-        let isMajorInter = false;
+        let matchedInter = null;
         for (const inter of intersections) {
-          if (Math.hypot(ex - inter.x, ez - inter.z) < 1.5 && inter.radius >= 5.0) {
-            isMajorInter = true;
+          if (Math.hypot(ex - inter.x, ez - inter.z) < 1.5 && inter.radius >= 3.8) {
+            matchedInter = inter;
             break;
           }
         }
-        if (!isMajorInter) continue;
+        if (!matchedInter) continue;
 
         const dirSign = endIdx === 0 ? 1 : -1;
-        const cx = ex + ux * dirSign * (road.width * 0.5 + 1.6);
-        const cz = ez + uz * dirSign * (road.width * 0.5 + 1.6);
+        const offsetDist = Math.max(matchedInter.radius + 1.6, road.width * 0.5 + 1.6);
+        if (offsetDist >= len * 0.42) continue;
+
+        const cx = ex + ux * dirSign * offsetDist;
+        const cz = ez + uz * dirSign * offsetDist;
+
+        // Skip crosswalk stripe if its center lands inside an adjacent parallel carriageway
+        let overlapsOther = false;
+        for (let rIdx = 0; rIdx < allRoads.length; rIdx += 1) {
+          const other = allRoads[rIdx];
+          if (other.id === road.id || other.isFootway) continue;
+          const halfOther = other.width * 0.5 + 0.4;
+          for (let k = 0; k < other.points.length - 1; k += 1) {
+            const [ox1, oz1] = other.points[k];
+            const [ox2, oz2] = other.points[k + 1];
+            const odx = ox2 - ox1;
+            const odz = oz2 - oz1;
+            const oLenSq = odx * odx + odz * odz || 1;
+            const t = Math.max(0, Math.min(1, ((cx - ox1) * odx + (cz - oz1) * odz) / oLenSq));
+            if (Math.hypot(cx - (ox1 + t * odx), cz - (oz1 + t * odz)) < halfOther) {
+              overlapsOther = true;
+              break;
+            }
+          }
+          if (overlapsOther) break;
+        }
+        if (overlapsOther) continue;
 
         for (let s = 0; s < stripes; s += 1) {
           const off = -span * 0.5 + step * 0.5 + s * step;
@@ -320,67 +370,48 @@ export class GeoRoadGenerator {
       const dx = bx - ax;
       const dz = bz - az;
       const len = Math.hypot(dx, dz);
-      if (len < 10) continue;
+      if (len < 12) continue;
 
       const nx = -dz / len;
       const nz = dx / len;
-      const midX = (ax + bx) * 0.5;
-      const midZ = (az + bz) * 0.5;
+      const ux = dx / len;
+      const uz = dz / len;
+      const trim = Math.min(6.0, len * 0.25);
 
       for (const side of [-1, 1]) {
-        const fx = midX + nx * sideOffset * side;
-        const fz = midZ + nz * sideOffset * side;
+        const p1x = ax + ux * trim + nx * sideOffset * side;
+        const p1z = az + uz * trim + nz * sideOffset * side;
+        const p2x = bx - ux * trim + nx * sideOffset * side;
+        const p2z = bz - uz * trim + nz * sideOffset * side;
 
         let blocked = false;
-        for (let bIdx = 0; bIdx < buildings.length; bIdx += 1) {
-          const b = buildings[bIdx];
-          if (
-            fx >= b.bounds.minX - 0.9 &&
-            fx <= b.bounds.maxX + 0.9 &&
-            fz >= b.bounds.minZ - 0.9 &&
-            fz <= b.bounds.maxZ + 0.9 &&
-            CollisionSystem.pointInPolygon(fx, fz, b)
-          ) {
-            blocked = true;
-            break;
-          }
-        }
-        if (blocked) continue;
+        for (const sT of [0.15, 0.5, 0.85]) {
+          const fx = p1x + (p2x - p1x) * sT;
+          const fz = p1z + (p2z - p1z) * sT;
 
-        for (let rIdx = 0; rIdx < allRoads.length; rIdx += 1) {
-          const other = allRoads[rIdx];
-          if (other.id === road.id || other.isFootway) continue;
-          const halfOther = other.width * 0.5 + 0.6;
-          for (let k = 0; k < other.points.length - 1; k += 1) {
-            const [ox1, oz1] = other.points[k];
-            const [ox2, oz2] = other.points[k + 1];
-            const odx = ox2 - ox1;
-            const odz = oz2 - oz1;
-            const oLenSq = odx * odx + odz * odz || 1;
-            const t = Math.max(0, Math.min(1, ((fx - ox1) * odx + (fz - oz1) * odz) / oLenSq));
-            if (Math.hypot(fx - (ox1 + t * odx), fz - (oz1 + t * odz)) < halfOther) {
+          for (let bIdx = 0; bIdx < buildings.length; bIdx += 1) {
+            const b = buildings[bIdx];
+            if (
+              fx >= b.bounds.minX - 0.9 &&
+              fx <= b.bounds.maxX + 0.9 &&
+              fz >= b.bounds.minZ - 0.9 &&
+              fz <= b.bounds.maxZ + 0.9 &&
+              CollisionSystem.pointInPolygon(fx, fz, b)
+            ) {
               blocked = true;
               break;
             }
           }
           if (blocked) break;
-        }
-        if (blocked) continue;
 
-        for (let k = 0; k < intersections.length; k += 1) {
-          if (Math.hypot(fx - intersections[k].x, fz - intersections[k].z) < intersections[k].radius + 2.0) {
+          if (this._isSpotBlockedByOtherRoadOrInter(fx, fz, road.id, allRoads, intersections, 0.9)) {
             blocked = true;
             break;
           }
         }
         if (blocked) continue;
 
-        const trim = Math.min(3.5, len * 0.25);
-        const ux = dx / len;
-        const uz = dz / len;
-        const p1 = [ax + ux * trim + nx * sideOffset * side, az + uz * trim + nz * sideOffset * side];
-        const p2 = [bx - ux * trim + nx * sideOffset * side, bz - uz * trim + nz * sideOffset * side];
-        const geo = this._buildRibbonGeometry([p1, p2], fpWidth, 0.085);
+        const geo = this._buildRibbonGeometry([[p1x, p1z], [p2x, p2z]], fpWidth, 0.085);
         if (geo) outGeos.push(geo);
 
         const c1 = [ax + ux * trim + nx * curbOffset * side, az + uz * trim + nz * curbOffset * side];
@@ -393,26 +424,48 @@ export class GeoRoadGenerator {
 
   _getAsphaltMaterial() {
     const tex = this.assets.getCanvasTexture(
-      'geo-road-asphalt',
+      'geo-road-asphalt-v2',
       (ctx, canvas) => {
-        ctx.fillStyle = '#36393f';
+        ctx.fillStyle = '#33363c';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        for (let i = 0; i < 1600; i += 1) {
-          const x = (i * 53) % canvas.width;
-          const y = (i * 97) % canvas.height;
-          const shade = 48 + (i % 24);
-          ctx.fillStyle = `rgb(${shade},${shade + 2},${shade + 5})`;
+
+        // Subtle longitudinal tire wear bands
+        ctx.fillStyle = 'rgba(20, 22, 26, 0.18)';
+        ctx.fillRect(36, 0, 52, canvas.height);
+        ctx.fillRect(168, 0, 52, canvas.height);
+
+        // Bitumen aggregate speckle
+        for (let i = 0; i < 2400; i += 1) {
+          const x = (i * 53 + 7) % canvas.width;
+          const y = (i * 97 + 13) % canvas.height;
+          const shade = 44 + (i % 32);
+          ctx.fillStyle = `rgb(${shade},${shade + 1},${shade + 4})`;
           ctx.fillRect(x, y, 2, 2);
         }
       },
       { width: 256, height: 256, repeatX: 2, repeatY: 2 }
     );
 
+    const roughTex = this.assets.getCanvasTexture(
+      'geo-road-asphalt-rough',
+      (ctx, canvas) => {
+        ctx.fillStyle = '#dcdcdc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#b4b4b4';
+        ctx.fillRect(36, 0, 52, canvas.height);
+        ctx.fillRect(168, 0, 52, canvas.height);
+      },
+      { width: 128, height: 128, repeatX: 2, repeatY: 2 }
+    );
+
     return this.assets.getMaterial('geo-road-asphalt-mat', () => {
       return new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: 0.9,
-        metalness: 0.02,
+        roughnessMap: roughTex,
+        bumpMap: tex,
+        bumpScale: 0.02,
+        roughness: 0.92,
+        metalness: 0.04,
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -1,

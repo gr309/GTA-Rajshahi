@@ -4,7 +4,7 @@
  */
 export const GAME_CONFIG = {
   title: 'Project Padma',
-  subtitle: 'Rajshahi Open-World — V0.3',
+  subtitle: 'Rajshahi Open-World — V0.5',
   characterConfigUrl: '/assets/characters/default/character.config.json',
 
   maps: {
@@ -35,10 +35,10 @@ export const GAME_CONFIG = {
     fogNear: 95,
     fogFar: 260,
     sunColor: 0xfff2d6,
-    sunIntensity: 2.25,
-    hemiSkyColor: 0x9ad8f7,
-    hemiGroundColor: 0x70624f,
-    hemiIntensity: 0.85,
+    sunIntensity: 2.35,
+    hemiSkyColor: 0xa4dcfa,
+    hemiGroundColor: 0x8b7e6b,
+    hemiIntensity: 1.15,
   },
 
   player: {

@@ -409,3 +409,131 @@ kbd {
   font-size: 9px;
   font-weight: 800;
 }
+
+/* --- Vehicle Interaction & Driving HUD --- */
+.vehicle-prompt {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(12, 20, 30, 0.86);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  color: #eef4fa;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(5px);
+  white-space: nowrap;
+}
+
+.vehicle-prompt kbd,
+.vehicle-hud-hints kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 2px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #6ee7b7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vehicle-hud-panel {
+  position: absolute;
+  bottom: 48px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 245px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: rgba(12, 20, 30, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 3px solid #10b981;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(6px);
+}
+
+.vehicle-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vehicle-hud-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #e6eef7;
+}
+
+.vehicle-hud-cam {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #93c5fd;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.vehicle-hud-speed-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.vehicle-hud-speed {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.vehicle-hud-unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fb2c7;
+}
+
+.vehicle-hud-gear {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.vehicle-hud-gear[data-gear='REV'] {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
+}
+
+.vehicle-hud-gear[data-gear='HOLD'] {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.vehicle-hud-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10.5px;
+  color: #b7c8da;
+}

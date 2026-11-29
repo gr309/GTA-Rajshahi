@@ -1,0 +1,34 @@
+{
+  "id": "motorcycle",
+  "name": "Commuter Motorcycle",
+  "category": "motorcycle",
+  "modelUrl": "/assets/vehicles/motorcycle/motorcycle.glb",
+  "dimensions": { "width": 0.86, "height": 1.15, "length": 2.10 },
+  "wheelRadius": 0.30,
+  "wheelbase": 1.45,
+  "maxSpeedKmh": 80,
+  "reverseMaxKmh": 8,
+  "acceleration": 9.2,
+  "brakeDecel": 16.0,
+  "handbrakeDecel": 20.0,
+  "rollingDrag": 1.3,
+  "maxSteerAngle": 0.56,
+  "steerSpeed": 4.5,
+  "highSpeedSteerFactor": 0.42,
+  "lateralGrip": 10.0,
+  "maxLeanAngle": 0.42,
+  "driverSeat": { "x": 0, "y": 0.34, "z": -0.36 },
+  "exitOffsets": [
+    { "x": -1.05, "y": 0, "z": 0 },
+    { "x": 1.05, "y": 0, "z": 0 },
+    { "x": 0, "y": 0, "z": -1.65 }
+  ],
+  "camera": {
+    "chaseDistance": 4.1,
+    "chaseHeight": 1.85,
+    "nearDistance": 3.0,
+    "nearHeight": 1.5,
+    "driverOffset": { "x": 0, "y": 1.34, "z": 0.2 }
+  },
+  "audio": { "type": "motorcycle", "baseFreq": 72, "maxFreq": 240, "hornFreq": [480, 480] }
+}

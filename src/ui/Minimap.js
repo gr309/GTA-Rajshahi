@@ -168,12 +168,14 @@ export class Minimap {
   }
 
   /**
-   * Draw centered minimap view around player position and orientation.
+   * Draw centered minimap view around player (or driven vehicle) and nearby parked vehicles.
    * @param {number} playerX
    * @param {number} playerZ
    * @param {number} playerYaw
+   * @param {Array<import('../vehicles/Vehicle.js').Vehicle>} [vehicles]
+   * @param {import('../vehicles/Vehicle.js').Vehicle | null} [activeVehicle]
    */
-  update(playerX, playerZ, playerYaw) {
+  update(playerX, playerZ, playerYaw, vehicles = [], activeVehicle = null) {
     const ctx = this.ctx;
     if (!ctx) return;
 
@@ -182,6 +184,7 @@ export class Minimap {
     // View radius in meters: ~90m at 1x, ~60m at 1.5x, ~41m at 2.2x
     const viewSpanMeters = 180 / zoom;
     const srcSpanPx = viewSpanMeters * this._pixelsPerMeter;
+    const canvasPerMeter = s / viewSpanMeters;
 
     const center = Minimap.worldToMinimapPixel(
       playerX,
@@ -206,21 +209,50 @@ export class Minimap {
       s
     );
 
-    // Player directional triangle (playerYaw=0 faces +Z South; playerYaw=PI faces -Z North)
+    // Draw parked / unoccupied vehicle markers within visible radar span
+    for (let i = 0; i < vehicles.length; i += 1) {
+      const v = vehicles[i];
+      if (v === activeVehicle) continue;
+      const mx = s * 0.5 + (v.position.x - playerX) * canvasPerMeter;
+      const mz = s * 0.5 + (v.position.z - playerZ) * canvasPerMeter;
+      if (mx < -6 || mx > s + 6 || mz < -6 || mz > s + 6) continue;
+
+      ctx.fillStyle =
+        v.config.id === 'auto-rickshaw'
+          ? '#f59e0b'
+          : v.config.id === 'sedan'
+            ? '#60a5fa'
+            : '#f87171';
+      ctx.strokeStyle = '#0c1520';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(mx, mz, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Player / active vehicle directional chevron
     ctx.save();
     ctx.translate(s * 0.5, s * 0.5);
     // In minimap canvas, -Y is North (-Z), +X is East (+X): forward (sin(yaw), cos(yaw))
     const angle = Math.atan2(Math.sin(playerYaw), -Math.cos(playerYaw));
     ctx.rotate(angle);
 
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = activeVehicle ? '#38bdf8' : '#34d399';
     ctx.strokeStyle = '#0c1520';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.lineTo(6, 6);
-    ctx.lineTo(0, 3);
-    ctx.lineTo(-6, 6);
+    if (activeVehicle) {
+      ctx.moveTo(0, -9);
+      ctx.lineTo(7, 7);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(-7, 7);
+    } else {
+      ctx.moveTo(0, -8);
+      ctx.lineTo(6, 6);
+      ctx.lineTo(0, 3);
+      ctx.lineTo(-6, 6);
+    }
     ctx.closePath();
     ctx.fill();
     ctx.stroke();

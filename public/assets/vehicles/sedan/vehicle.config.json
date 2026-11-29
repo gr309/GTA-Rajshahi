@@ -1,0 +1,33 @@
+{
+  "id": "sedan",
+  "name": "Urban Sedan",
+  "category": "sedan",
+  "modelUrl": "/assets/vehicles/sedan/sedan.glb",
+  "dimensions": { "width": 1.84, "height": 1.48, "length": 4.35 },
+  "wheelRadius": 0.30,
+  "wheelbase": 2.65,
+  "maxSpeedKmh": 100,
+  "reverseMaxKmh": 24,
+  "acceleration": 8.4,
+  "brakeDecel": 17.0,
+  "handbrakeDecel": 22.0,
+  "rollingDrag": 1.2,
+  "maxSteerAngle": 0.52,
+  "steerSpeed": 3.6,
+  "highSpeedSteerFactor": 0.34,
+  "lateralGrip": 8.2,
+  "driverSeat": { "x": -0.34, "y": -0.22, "z": 0.14 },
+  "exitOffsets": [
+    { "x": -1.48, "y": 0, "z": 0.15 },
+    { "x": 1.48, "y": 0, "z": 0.15 },
+    { "x": 0, "y": 0, "z": -2.85 }
+  ],
+  "camera": {
+    "chaseDistance": 5.8,
+    "chaseHeight": 2.25,
+    "nearDistance": 4.2,
+    "nearHeight": 1.75,
+    "driverOffset": { "x": -0.38, "y": 1.18, "z": 0.32 }
+  },
+  "audio": { "type": "combustion", "baseFreq": 52, "maxFreq": 175, "hornFreq": [340, 425] }
+}

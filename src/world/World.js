@@ -79,7 +79,10 @@ export class World {
       this.physics.setPlayableBounds(bounds.width, bounds.depth);
     }
 
-    const terrain = new Terrain(this.assets, bounds);
+    const terrain = new Terrain(this.assets, {
+      ...bounds,
+      urbanMode: mapEntry.kind === 'geo',
+    });
     this.root.add(terrain.build());
 
     if (mapEntry.kind === 'geo') {
@@ -97,7 +100,7 @@ export class World {
       this.root.add(roadGen.build(this.mapData));
 
       const bldGen = new GeoBuildingGenerator(this.assets, this.physics);
-      this.root.add(bldGen.build(this.mapData.buildings, customLandmarks));
+      this.root.add(bldGen.build(this.mapData.buildings, customLandmarks, this.mapData.roads ?? []));
 
       const envGen = new GeoEnvironmentGenerator(this.assets, this.physics);
       this.root.add(envGen.build(this.mapData));
@@ -174,6 +177,25 @@ export class World {
     this.skyDome = new THREE.Mesh(skyGeo, skyMat);
     this.skyDome.name = 'SkyDome';
     this.scene.add(this.skyDome);
+
+    // Lightweight procedural Equirectangular Sky IBL for crisp PBR reflections on vehicles, glass & water
+    const iblTex = this.assets.getCanvasTexture(
+      'sky-ibl-equirect',
+      (ctx, canvas) => {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0.0, '#4a9ad8');
+        grad.addColorStop(0.45, '#a8dbf7');
+        grad.addColorStop(0.5, '#e8f1f5');
+        grad.addColorStop(0.55, '#a39988');
+        grad.addColorStop(1.0, '#62594c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      },
+      { width: 64, height: 32, repeatX: 1, repeatY: 1 }
+    );
+    iblTex.mapping = THREE.EquirectangularReflectionMapping;
+    this.scene.environment = iblTex;
+    this.scene.environmentIntensity = 0.45;
   }
 
   _setupLighting() {
@@ -196,8 +218,8 @@ export class World {
     this.sunLight = new THREE.DirectionalLight(sunColor, sunIntensity);
     this.sunLight.position.copy(this._sunOffset);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.bias = -0.0005;
-    this.sunLight.shadow.normalBias = 0.02;
+    this.sunLight.shadow.bias = -0.0008;
+    this.sunLight.shadow.normalBias = 0.04;
     this.sunLight.shadow.camera.near = 5;
     this.sunLight.shadow.camera.far = 210;
 

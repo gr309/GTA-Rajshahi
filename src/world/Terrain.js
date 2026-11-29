@@ -14,39 +14,78 @@ export class Terrain {
     this.assets = assets;
     this.width = bounds.width ?? GAME_CONFIG.world.size;
     this.depth = bounds.depth ?? GAME_CONFIG.world.size;
+    this.urbanMode = Boolean(bounds.urbanMode);
     this.group = new THREE.Group();
     this.group.name = 'Terrain';
   }
 
-  /** Build ground plane, textured urban soil/grass base, and perimeter curb. */
+  /** Build ground plane, textured urban paved base (or grass), and perimeter curb. */
   build() {
     const repeatX = Math.max(12, Math.round(this.width / 7));
     const repeatY = Math.max(12, Math.round(this.depth / 7));
 
-    const groundTex = this.assets.getCanvasTexture(
-      `terrain-grass-${repeatX}x${repeatY}`,
-      (ctx, canvas) => {
-        ctx.fillStyle = '#5c7a49';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const texKey = this.urbanMode
+      ? `terrain-urban-${repeatX}x${repeatY}`
+      : `terrain-grass-${repeatX}x${repeatY}`;
 
-        // Fine organic grass/soil grain without visible repeating circles
-        for (let i = 0; i < 2200; i += 1) {
-          const x = (i * 79 + 17) % canvas.width;
-          const y = (i * 151 + 43) % canvas.height;
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(108, 142, 76, 0.22)' : 'rgba(68, 96, 52, 0.22)';
-          ctx.fillRect(x, y, 3, 2);
+    const groundTex = this.assets.getCanvasTexture(
+      texKey,
+      (ctx, canvas) => {
+        if (this.urbanMode) {
+          // Weathered Rajshahi concrete/earth/brick-aggregate urban ground base
+          ctx.fillStyle = '#7e776c';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          for (let i = 0; i < 2400; i += 1) {
+            const x = (i * 83 + 11) % canvas.width;
+            const y = (i * 139 + 29) % canvas.height;
+            ctx.fillStyle =
+              i % 3 === 0
+                ? 'rgba(145, 136, 122, 0.25)'
+                : i % 3 === 1
+                  ? 'rgba(98, 92, 82, 0.24)'
+                  : 'rgba(132, 102, 84, 0.16)';
+            ctx.fillRect(x, y, 4, 3);
+          }
+
+          // Subtle concrete paver expansion joints
+          ctx.strokeStyle = 'rgba(56, 52, 46, 0.14)';
+          ctx.lineWidth = 1;
+          for (let g = 0; g <= canvas.width; g += 64) {
+            ctx.beginPath();
+            ctx.moveTo(g, 0);
+            ctx.lineTo(g, canvas.height);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, g);
+            ctx.lineTo(canvas.width, g);
+            ctx.stroke();
+          }
+        } else {
+          ctx.fillStyle = '#5c7a49';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          for (let i = 0; i < 2200; i += 1) {
+            const x = (i * 79 + 17) % canvas.width;
+            const y = (i * 151 + 43) % canvas.height;
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(108, 142, 76, 0.22)' : 'rgba(68, 96, 52, 0.22)';
+            ctx.fillRect(x, y, 3, 2);
+          }
         }
       },
       { width: 256, height: 256, repeatX, repeatY }
     );
 
-    const groundMat = this.assets.getMaterial(`terrain-ground-mat-${repeatX}x${repeatY}`, () => {
-      return new THREE.MeshStandardMaterial({
-        map: groundTex,
-        roughness: 0.95,
-        metalness: 0.0,
-      });
-    });
+    const groundMat = this.assets.getMaterial(
+      `terrain-ground-mat-${this.urbanMode ? 'urban' : 'grass'}-${repeatX}x${repeatY}`,
+      () => {
+        return new THREE.MeshStandardMaterial({
+          map: groundTex,
+          roughness: 0.94,
+          metalness: 0.02,
+        });
+      }
+    );
 
     const groundGeo = new THREE.PlaneGeometry(this.width, this.depth);
     groundGeo.rotateX(-Math.PI / 2);
@@ -57,13 +96,16 @@ export class Terrain {
     this.group.add(ground);
 
     const maxDim = Math.max(this.width, this.depth);
-    const apronMat = this.assets.getMaterial('terrain-apron-mat', () => {
-      return new THREE.MeshStandardMaterial({
-        color: 0x6b8255,
-        roughness: 1.0,
-        metalness: 0.0,
-      });
-    });
+    const apronMat = this.assets.getMaterial(
+      `terrain-apron-mat-${this.urbanMode ? 'urban' : 'grass'}`,
+      () => {
+        return new THREE.MeshStandardMaterial({
+          color: this.urbanMode ? 0x867f73 : 0x6b8255,
+          roughness: 1.0,
+          metalness: 0.0,
+        });
+      }
+    );
     const apronGeo = new THREE.RingGeometry(maxDim * 0.707, maxDim * 1.6, 4);
     apronGeo.rotateX(-Math.PI / 2);
     apronGeo.rotateY(Math.PI / 4);

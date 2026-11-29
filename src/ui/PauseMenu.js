@@ -45,7 +45,7 @@ export class PauseMenu {
 
     this.el.innerHTML = `
       <div class="menu-card">
-        <div class="menu-badge">RAJSHAHI OPEN-WORLD PROTOTYPE &bull; V0.3</div>
+        <div class="menu-badge">RAJSHAHI OPEN-WORLD PROTOTYPE &bull; V0.5</div>
         <h1 class="menu-title">PROJECT PADMA</h1>
         <p class="menu-subtitle" id="menu-subtitle">Shaheb Bazar (Zero Point), Rajshahi</p>
 
@@ -56,12 +56,12 @@ export class PauseMenu {
 
         <div id="menu-content" class="menu-content" style="display: none;">
           <div class="menu-controls-grid">
-            <div><kbd>W A S D</kbd> Move</div>
+            <div><kbd>W A S D</kbd> Move / Drive</div>
             <div><kbd>Shift</kbd> Run</div>
-            <div><kbd>Space</kbd> Jump</div>
-            <div><kbd>Mouse</kbd> Look</div>
-            <div><kbd>R</kbd> Reset Position</div>
-            <div><kbd>Esc</kbd> Pause / Release</div>
+            <div><kbd>Space</kbd> Jump / Handbrake</div>
+            <div><kbd>F</kbd> Enter / Exit Vehicle</div>
+            <div><kbd>C</kbd> Vehicle Camera</div>
+            <div><kbd>H</kbd> Horn &bull; <kbd>R</kbd> Recover</div>
           </div>
 
           <div class="menu-settings">

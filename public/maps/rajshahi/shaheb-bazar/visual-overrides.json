@@ -2,20 +2,22 @@
   "version": "1.0",
   "mapId": "shaheb-bazar",
   "description": "Visual and custom GLB landmark overrides for Shaheb Bazar, Rajshahi. Set modelUrl to a valid .glb path in /assets/landmarks/ to replace procedural buildings.",
-  "heightOverrides": {},
+  "heightOverrides": {
+    "way-440309809": 17.5
+  },
   "landmarks": [
     {
       "id": "way-440309809",
       "osmId": 440309809,
       "name": "Shaheb Bazar Boro Masjid",
-      "modelUrl": null,
+      "modelUrl": "/assets/landmarks/boro-masjid.glb",
       "position": { "x": 16.04, "y": 0, "z": 55.06 },
       "rotationY": 0,
       "scale": 1.0,
       "verticalOffset": 0,
       "collision": "polygon",
-      "provenance": "OpenStreetMap way/440309809 (procedural L2 civic fallback until custom GLB authored)",
-      "license": "Procedural Project Padma fallback"
+      "provenance": "OSM way/440309809 footprint + Wikimedia Commons CC BY-SA 4.0 photos (Shaheb Bazar Boro Jame Mosque (1/2/3).jpg, Top View of A Mosque at Zero Point Rajshahi.jpg)",
+      "license": "Project Padma Original Geometry / Textures derived from verified CC BY-SA 4.0 references"
     },
     {
       "id": "way-1058430446",

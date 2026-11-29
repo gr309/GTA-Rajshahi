@@ -101,13 +101,18 @@ export class InputManager {
     return val;
   }
 
-  /** Clear held inputs (e.g. when pausing or losing focus). */
-  clear() {
-    this._keysDown.clear();
+  /** Clear buffered one-shot presses and deltas across mode transitions. */
+  clearPendingPresses() {
     this._keysJustPressed.clear();
     this._mouseDeltaX = 0;
     this._mouseDeltaY = 0;
     this._wheelDelta = 0;
+  }
+
+  /** Clear held inputs (e.g. when pausing or losing focus). */
+  clear() {
+    this._keysDown.clear();
+    this.clearPendingPresses();
   }
 
   /** @param {KeyboardEvent} e */

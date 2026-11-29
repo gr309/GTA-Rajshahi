@@ -10,7 +10,13 @@ import { Player } from '../player/Player.js';
 import { CharacterLoader } from '../player/CharacterLoader.js';
 import { PlayerController } from '../player/PlayerController.js';
 import { PlayerAnimation } from '../player/PlayerAnimation.js';
+import { PlayerStateManager } from '../player/PlayerStateManager.js';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera.js';
+import { VehicleCamera } from '../camera/VehicleCamera.js';
+import { VehicleManager } from '../vehicles/VehicleManager.js';
+import { VehicleInteraction } from '../vehicles/VehicleInteraction.js';
+import { VehicleController } from '../vehicles/VehicleController.js';
+import { VehicleAudio } from '../vehicles/VehicleAudio.js';
 import { HUD } from '../ui/HUD.js';
 import { PauseMenu } from '../ui/PauseMenu.js';
 
@@ -42,10 +48,33 @@ export class Game {
     );
 
     this.player = new Player();
+    this.playerState = new PlayerStateManager();
     this.playerController = new PlayerController(this.player, this.input, this.physics);
     this.playerController.onResetRequested = () => this.resetPlayer();
     this.playerAnimation = new PlayerAnimation(this.player);
     this.thirdPersonCamera = new ThirdPersonCamera(this.camera, this.physics);
+
+    this.vehicleManager = new VehicleManager(this.scene, this.assets, this.physics);
+    this.vehicleInteraction = new VehicleInteraction();
+    this.vehicleController = new VehicleController(this.input);
+    this.vehicleCamera = new VehicleCamera(this.camera, this.physics);
+    this.vehicleAudio = new VehicleAudio();
+    this._seatScratch = new THREE.Vector3();
+    this._nearbyVehicle = null;
+
+    this.vehicleController.onRecoverRequested = () => {
+      if (this.playerState.currentVehicle) {
+        this.vehicleManager.recoverVehicle(this.playerState.currentVehicle);
+      }
+    };
+    this.vehicleController.onCameraCycleRequested = () => {
+      this.vehicleCamera.cycleMode();
+    };
+    this.vehicleController.onHornTriggered = () => {
+      if (this.playerState.currentVehicle) {
+        this.vehicleAudio.playHorn(this.playerState.currentVehicle);
+      }
+    };
 
     this.state = 'loading'; // 'loading' | 'menu' | 'playing' | 'paused'
     this._wasPointerLocked = false;
@@ -90,6 +119,7 @@ export class Game {
     const [, charResult] = await Promise.all([
       this.world.build(this.activeMapId),
       CharacterLoader.loadCharacter(GAME_CONFIG.characterConfigUrl),
+      this.vehicleManager.loadAllConfigs(),
     ]);
 
     if (charResult.status === 'loaded' && charResult.root) {
@@ -105,7 +135,7 @@ export class Game {
 
     this.playerAnimation.initMixerFromPlayer();
     this.scene.add(this.player.group);
-    this._syncAfterWorldBuild();
+    await this._syncAfterWorldBuild();
 
     this.input.onPauseRequested = () => {
       if (this.state === 'playing') this.pauseGame();
@@ -128,10 +158,17 @@ export class Game {
     this.loop.start();
   }
 
-  _syncAfterWorldBuild() {
+  async _syncAfterWorldBuild() {
+    this.playerState.reset(this.player);
+    this.player.group.visible = true;
+    this.vehicleAudio.silence();
+    this._nearbyVehicle = null;
+
     this.player.setSpawn(this.world.spawnPoint);
     this.player.reset();
     this.playerAnimation.reset();
+    await this.vehicleManager.spawnForMap(this.world.mapData, this.world.spawnPoint);
+
     this.thirdPersonCamera.reset();
     this.thirdPersonCamera.update(0.016, this.player.position, this.input);
     this.world.updateShadowFocus(this.player.position, this.camera.position);
@@ -163,7 +200,7 @@ export class Game {
     this.pauseMenu.showLoading(`Loading ${GAME_CONFIG.maps[mapId].label}...`);
 
     await this.world.build(mapId);
-    this._syncAfterWorldBuild();
+    await this._syncAfterWorldBuild();
 
     if (prevState === 'menu') {
       this.state = 'menu';
@@ -192,6 +229,8 @@ export class Game {
   pauseGame() {
     if (this.state !== 'playing') return;
     this.state = 'paused';
+    this.vehicleAudio.silence();
+    this.hud.vehicleHud.hideAll();
     this.input.clear();
     this.input.exitPointerLock();
     this.loop.setPaused(true);
@@ -216,8 +255,11 @@ export class Game {
     this.world.applyQuality(qualityId);
   }
 
-  /** Reset player, animation state, and camera back to active map spawn point. */
+  /** Reset player, animation state, vehicle occupancy, and camera back to active map spawn point. */
   resetPlayer() {
+    this.playerState.reset(this.player);
+    this.player.group.visible = true;
+    this.vehicleAudio.silence();
     this.player.reset();
     this.playerAnimation.reset();
     this.thirdPersonCamera.reset();
@@ -246,18 +288,98 @@ export class Game {
 
     if (this.state !== 'playing') return;
 
-    this.playerController.update(dt, this.thirdPersonCamera.yaw);
-    this.playerAnimation.update(dt);
-    this.thirdPersonCamera.update(dt, this.player.position, this.input);
-    this.world.updateShadowFocus(this.player.position, this.camera.position);
+    this._handleVehicleToggle();
+
+    let focusPos = this.player.position;
+
+    if (this.playerState.isOnFoot) {
+      this.player.group.visible = true;
+      this.playerController.update(dt, this.thirdPersonCamera.yaw);
+      this.vehicleManager.resolvePlayerCollisions(this.player);
+      this.player.syncTransform();
+
+      this.playerAnimation.setDrivingMode(false);
+      this.playerAnimation.update(dt);
+      this.vehicleManager.update(dt, null, null);
+      this.thirdPersonCamera.update(dt, this.player.position, this.input);
+      this.vehicleAudio.update(null, false);
+
+      this._nearbyVehicle =
+        this.vehicleInteraction.findNearestInteractable(
+          this.player,
+          this.vehicleManager.vehicles
+        )?.vehicle ?? null;
+    } else {
+      this._nearbyVehicle = null;
+      const activeVehicle = this.playerState.currentVehicle;
+      const driverInput = this.playerState.isDriving
+        ? this.vehicleController.sampleInput()
+        : null;
+
+      this.vehicleManager.update(dt, activeVehicle, driverInput);
+      this.playerState.update(dt, this.player, this._seatScratch);
+
+      if (this.playerState.isOnFoot) {
+        this.player.group.visible = true;
+        this.input.clearPendingPresses();
+        this.playerAnimation.setDrivingMode(false);
+        this.playerAnimation.update(dt);
+        this.thirdPersonCamera.yaw = this.player.yaw + Math.PI;
+        this.vehicleAudio.update(null, false);
+        this.thirdPersonCamera.update(dt, this.player.position, this.input);
+      } else if (activeVehicle) {
+        this.playerAnimation.setDrivingMode(true);
+        this.playerAnimation.update(dt);
+        this.vehicleCamera.update(dt, activeVehicle, this.input);
+        this.player.group.visible = this.vehicleCamera.modeName !== 'Driver';
+        this.vehicleAudio.update(activeVehicle, true);
+        focusPos = activeVehicle.position;
+      }
+    }
+
+    this.world.updateShadowFocus(focusPos, this.camera.position);
 
     this.hud.update({
+      dt,
       fps: this.loop.fps,
       frameTimeMs: this.loop.frameTimeMs,
       player: this.player,
       animation: this.playerAnimation,
       stats: this.renderer.getStats(),
+      isDriving: this.playerState.isDriving || this.playerState.isTransitioning,
+      activeVehicle: this.playerState.currentVehicle,
+      nearbyVehicle: this._nearbyVehicle,
+      vehicleCameraMode: this.vehicleCamera.modeName,
+      vehicles: this.vehicleManager.vehicles,
     });
+  }
+
+  _handleVehicleToggle() {
+    if (!this.input.consumeKeyPress('KeyF')) return;
+
+    if (this.playerState.isOnFoot && this._nearbyVehicle) {
+      this.input.clearPendingPresses();
+      this.playerState.beginEnter(this._nearbyVehicle, this.player);
+      this.playerAnimation.setDrivingMode(true);
+      this.vehicleCamera.reset(this._nearbyVehicle);
+      return;
+    }
+
+    if (this.playerState.isDriving && this.playerState.currentVehicle) {
+      const exitCheck = this.vehicleInteraction.findSafeExitPose(
+        this.playerState.currentVehicle,
+        this.physics,
+        this.vehicleManager.vehicles,
+        this.player.radius,
+        this.player.height
+      );
+      if (exitCheck.ok && exitCheck.pose) {
+        this.input.clearPendingPresses();
+        this.playerState.beginExit(exitCheck.pose, this.player);
+      } else if (exitCheck.reason) {
+        this.hud.vehicleHud.showToast(exitCheck.reason);
+      }
+    }
   }
 
   _render() {
@@ -277,6 +399,8 @@ export class Game {
     this.input.dispose();
     this.hud.dispose();
     this.pauseMenu.dispose();
+    this.vehicleManager.dispose();
+    this.vehicleAudio.dispose();
     this.playerAnimation.dispose();
     this.player.dispose();
     this.world.clearWorld();

@@ -8,6 +8,7 @@ export const ANIMATION_STATES = /** @type {const} */ ([
   'JUMP',
   'FALL',
   'LAND',
+  'DRIVING',
 ]);
 
 /**

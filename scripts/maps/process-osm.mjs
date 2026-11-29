@@ -185,10 +185,64 @@ function resolveRoadWidth(tags) {
     return { width: Number((lanes * 3.25 + 1.5).toFixed(2)), widthMeasured: false };
   }
   const cls = tags.highway ?? 'residential';
+  let w = ROAD_DEFAULT_WIDTH[cls] ?? 5.5;
+  // Divided one-way carriageways of trunk/arterial roads carry single-direction traffic
+  if (tags.oneway === 'yes' && !tags.lanes) {
+    if (cls === 'trunk') w = 7.2;
+    else if (cls === 'primary') w = 6.6;
+    else if (cls === 'secondary') w = 6.0;
+    else if (cls === 'tertiary') w = 5.4;
+  }
   return {
-    width: ROAD_DEFAULT_WIDTH[cls] ?? 5.5,
+    width: w,
     widthMeasured: false,
   };
+}
+
+function clipSegmentToBox(x0, z0, x1, z1, limitX, limitZ) {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = x1 - x0;
+  const dz = z1 - z0;
+  const checks = [
+    [-dx, x0 + limitX],
+    [dx, limitX - x0],
+    [-dz, z0 + limitZ],
+    [dz, limitZ - z0],
+  ];
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-12) {
+      if (q < 0) return null;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return null;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return null;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return [
+    [Number((x0 + t0 * dx).toFixed(3)), Number((z0 + t0 * dz).toFixed(3))],
+    [Number((x0 + t1 * dx).toFixed(3)), Number((z0 + t1 * dz).toFixed(3))],
+  ];
+}
+
+function clipPolylineToBounds(pts, limitX, limitZ) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const seg = clipSegmentToBox(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], limitX, limitZ);
+    if (!seg) continue;
+    if (out.length === 0 || Math.hypot(seg[0][0] - out[out.length - 1][0], seg[0][1] - out[out.length - 1][1]) > 0.1) {
+      out.push(seg[0]);
+    }
+    if (Math.hypot(seg[1][0] - out[out.length - 1][0], seg[1][1] - out[out.length - 1][1]) > 0.1) {
+      out.push(seg[1]);
+    }
+  }
+  return out;
 }
 
 function resolveBuildingHeight(tags, area, idNum) {
@@ -455,6 +509,9 @@ export function processOsmData(rawOsm, opts = {}) {
 
       if (pts.length < 2) continue;
 
+      const clippedPts = clipPolylineToBounds(pts, halfW + 18, halfD + 18);
+      if (clippedPts.length < 2) continue;
+
       const { width, widthMeasured } = resolveRoadWidth(tags);
       const priority = ROAD_PRIORITY[cls] ?? 1;
       const isFootway = cls === 'footway' || cls === 'path' || cls === 'pedestrian' || cls === 'cycleway';
@@ -486,7 +543,7 @@ export function processOsmData(rawOsm, opts = {}) {
         lanes: parseNumericTag(tags.lanes),
         oneway: tags.oneway === 'yes',
         surface: tags.surface ?? 'asphalt',
-        points: pts,
+        points: clippedPts,
       });
       continue;
     }

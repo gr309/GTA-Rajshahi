@@ -212,6 +212,72 @@ export class CollisionSystem {
   }
 
   /**
+   * Resolve horizontal circle penetration against an oriented 2D bounding box (OBB)
+   * centered at `(obbX, obbZ)` rotated by `obbYaw` with `halfW` (local X) and `halfL` (local Z).
+   * Used for on-foot player vs parked/stopped rotated vehicles.
+   * @param {{ x: number, y: number, z: number }} pos
+   * @param {number} radius
+   * @param {number} obbX
+   * @param {number} obbZ
+   * @param {number} obbYaw
+   * @param {number} halfW
+   * @param {number} halfL
+   */
+  static resolveHorizontalCircleVsOBB(pos, radius, obbX, obbZ, obbYaw, halfW, halfL) {
+    const sinY = Math.sin(obbYaw);
+    const cosY = Math.cos(obbYaw);
+    const dx = pos.x - obbX;
+    const dz = pos.z - obbZ;
+
+    // Transform circle center into OBB local space (right = (cosY, -sinY), forward = (sinY, cosY))
+    const localX = dx * cosY - dz * sinY;
+    const localZ = dx * sinY + dz * cosY;
+
+    const clampedX = Math.max(-halfW, Math.min(localX, halfW));
+    const clampedZ = Math.max(-halfL, Math.min(localZ, halfL));
+    const diffX = localX - clampedX;
+    const diffZ = localZ - clampedZ;
+    const distSq = diffX * diffX + diffZ * diffZ;
+
+    if (distSq >= radius * radius) return false;
+
+    let pushLocalX = 0;
+    let pushLocalZ = 0;
+    if (distSq > 1e-8) {
+      const dist = Math.sqrt(distSq);
+      const push = radius - dist;
+      pushLocalX = (diffX / dist) * push;
+      pushLocalZ = (diffZ / dist) * push;
+    } else {
+      const toW = halfW - Math.abs(localX);
+      const toL = halfL - Math.abs(localZ);
+      if (toW < toL) {
+        pushLocalX = (localX >= 0 ? 1 : -1) * (toW + radius);
+      } else {
+        pushLocalZ = (localZ >= 0 ? 1 : -1) * (toL + radius);
+      }
+    }
+
+    // Rotate push back to world space
+    pos.x += pushLocalX * cosY + pushLocalZ * sinY;
+    pos.z += -pushLocalX * sinY + pushLocalZ * cosY;
+    return true;
+  }
+
+  /**
+   * Check whether point (px, pz) overlaps an oriented bounding box (with optional padding).
+   */
+  static pointInOBB(px, pz, obbX, obbZ, obbYaw, halfW, halfL, pad = 0) {
+    const sinY = Math.sin(obbYaw);
+    const cosY = Math.cos(obbYaw);
+    const dx = px - obbX;
+    const dz = pz - obbZ;
+    const localX = dx * cosY - dz * sinY;
+    const localZ = dx * sinY + dz * cosY;
+    return Math.abs(localX) <= halfW + pad && Math.abs(localZ) <= halfL + pad;
+  }
+
+  /**
    * Clamp X/Z coordinates inside playable rectangular world bounds.
    * @param {{ x: number, z: number }} pos
    * @param {number} limitX

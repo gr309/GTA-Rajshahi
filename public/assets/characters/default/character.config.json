@@ -1,30 +1,30 @@
 {
-  "name": "Quaternius UAL Standard Humanoid",
-  "version": "1.0",
+  "name": "Casual Street Explorer (Polyfork CC BY 4.0 + Padma Rig)",
+  "version": "2.0",
   "modelUrl": "/assets/characters/default/character.glb",
   "targetHeight": 1.8,
   "facingOffsetYaw": 0,
   "animationClips": {
     "IDLE": {
-      "clip": "Idle_Loop",
+      "clip": "Idle",
       "speed": 1.0,
       "loop": true
     },
     "WALK": {
-      "clip": "Walk_Loop",
-      "speed": 1.15,
+      "clip": "Walk",
+      "speed": 1.05,
       "loop": true,
       "referenceSpeed": 2.5
     },
     "RUN": {
-      "clip": "Sprint_Loop",
-      "speed": 1.05,
+      "clip": "Run",
+      "speed": 1.0,
       "loop": true,
       "referenceSpeed": 5.5
     },
     "JUMP": {
       "clip": "Jump_Start",
-      "speed": 1.5,
+      "speed": 1.35,
       "loop": false
     },
     "FALL": {
@@ -34,8 +34,13 @@
     },
     "LAND": {
       "clip": "Jump_Land",
-      "speed": 1.8,
+      "speed": 1.6,
       "loop": false
+    },
+    "DRIVING": {
+      "clip": "Driving_Loop",
+      "speed": 1.0,
+      "loop": true
     }
   },
   "separateAnimations": {}
