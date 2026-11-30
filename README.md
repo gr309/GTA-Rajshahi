@@ -4,6 +4,51 @@ A browser-based 3D open-world game prototype inspired by **Rajshahi, Bangladesh*
 
 Built with **Vite**, **JavaScript (ES Modules)**, **Three.js**, and **WebGL**.
 
+## V0.14 Features — Final Gameplay Integration & Alpha Preparation
+- **World Clock, Day-Night Cycle & Dynamic Weather (`TimeOfDayManager.js`, `WeatherManager.js`):** Pause-aware 24-hour clock (`08:30 AM` start) modulating sky/fog/sun lighting and daily traffic/pedestrian schedules, plus dynamic weather (`CLEAR`, `OVERCAST`, `LIGHT_RAIN`, `MONSOON_RAIN`, `FOG`) with rain particles and wet-road traction scaling.
+- **Vehicle Ownership, Garages & Fuel/Battery (`GarageManager.js`, `GaragePanel.js`, `FuelManager.js`):** Fictional Rajshahi Garages for buying, storing, summoning, and refueling/recharging (`৳60`) vehicles, with per-vehicle Fuel/Battery (`B:`/`F:` in `VehicleHUD`) that drains while driving and disables throttle at `0%`.
+- **Shop Operating Hours, Landmark Discovery & Achievements (`ShopRegistry.js`, `LandmarkDiscoveryManager.js`, `AchievementManager.js`, `ProgressPanel.js` `[P]`):** Time-of-day shop hours (with 24h Pharmacy & Vehicle Service), proximity discovery of verified OSM landmarks (`+৳50`, `+30 XP`), 8 achievements, and full V0.14 Save/Load persistence.
+
+## V0.13 Features — Rajshahi World Expansion & Dynamic Streaming
+- **2×2 km (`4 km²`) Chunked Rajshahi World (`public/worlds/rajshahi/`):** Expanded beyond Shaheb Bazar into a `64`-chunk (`250 × 250 m` each) OpenStreetMap world containing **`8,360` buildings**, **`397` roads**, **`551` intersections**, and **`55` verified OSM landmarks** (`npm run world:fetch`, `world:chunks`, `world:validate`).
+- **Dynamic World Streaming (`src/world/WorldStreamingManager.js`, `ChunkLoader.js`, `ChunkBuilder.js`, `ChunkResourceManager.js`):** Asynchronous `fetch` + `AbortController` chunk loading, forward velocity prefetching, hysteresis unloading, per-frame build budgets, selective `PhysicsWorld.removeCollidersByOwner()`, ref-counted shared materials, and `SimulationLODManager`.
+- **Cross-Chunk Navigation & POIs (`HierarchicalPathfinder.js`, `PointOfInterestRegistry.js`):** Global `road-index.json` enables cross-chunk A* routing, `[M]` full-screen map navigation, traffic/NPCs/police/jobs/save-load across chunks, and chunk-boundary debug visualization in Dev HUD.
+
+## V0.12 Features — Persistence, Main Menu, Settings & Audio
+- **Application Lifecycle & Main Menu (`src/app/`, `src/ui/MainMenu.js`, `src/ui/LoadingScreen.js`):** Centralized `APP_STATES` (`BOOTING`, `MAIN_MENU`, `LOADING`, `PLAYING`, `PAUSED`, `DEFEATED`, `RETURNING_TO_MENU`, `ERROR`), staged loading screen, browser visibility/focus pause handling, and clean return-to-menu session disposal.
+- **Save/Load System (`src/persistence/`):** IndexedDB save storage (`1` autosave + `5` manual slots + `autosave-backup` recovery), versioned schema (`v1`), validation/migration, safe position recovery, JSON export/import, and debounced `AutosaveManager`.
+- **Settings, Input Customization & Audio (`src/settings/`, `src/input/InputBindings.js`, `src/audio/`):** Persistent `SettingsManager` (`localStorage`), live Graphics presets (`low`/`medium`/`high`/`custom`), 6-bus procedural Web Audio (`AudioManager`, `AmbientAudio`, `VehicleAudio`, `MusicController`), and interactive key rebinding (`ControlsPanel`) with conflict detection.
+- **Full-Screen Map & Tutorial (`src/ui/WorldMapPanel.js`, `src/tutorial/TutorialManager.js`):** `[M]` interactive map with pan/zoom, category filters, custom waypoints (`MISSION > JOB > CUSTOM` priority), and toggleable contextual tutorial hints.
+
+## V0.11 Features — Combat, Health, Damage & Respawn
+- **Health, Stamina & Centralized Damage (`src/health/`):** `HealthComponent` (`100 HP`), `StaminaManager` (`100 ST` sprint/jump/melee drain + delayed regen), and `DamageManager` (fall impact, vehicle collision, melee/ranged, and hostile NPC damage with cooldown deduplication).
+- **Fictional Combat, Equipment & Hostiles (`src/combat/`, `src/npc/HostileNPCController.js`):** Non-graphic `unarmed` (`1`), `bamboo_staff` (`2`), and `paint_blaster` (`3`, `12/24` ammo + `R` reload), building-occluded `HitDetection`, stationary `TRAINING_TARGET` actors, capped `HOSTILE` encounters, and optional combat side missions (`C01`–`C03`).
+- **Vehicle Condition, Medical Services & Respawn (`src/vehicles/VehicleCondition.js`, `src/services/MedicalServiceManager.js`, `src/gameplay/RespawnManager.js`):** Vehicle degradation (`HEALTHY`/`DAMAGED`/`CRITICAL`/`DISABLED`) with `৳150` shop repair, edible/medical inventory healing, fictional clinics, `DefeatPanel`, and affordable clinic respawn (`৳100` cap, `3.0 s` invulnerability).
+
+## V0.10 Features — Police, Wanted Levels & Law Enforcement
+- **Offence & Witness Detection (`src/law/`):** `CrimeManager`, `OffenceRegistry`, and `WitnessManager` detect fictional offences (unauthorized vehicle use, reckless driving, significant collisions) with cooldown deduplication and building-occluded witness line-of-sight reporting.
+- **0–5 Star Wanted & Search System (`WantedManager` & `WantedHUD`):** Dynamic wanted star UI, `PURSUIT` vs `SEARCHING` states, and pause-aware cooldown decay.
+- **Police Patrols, Dispatch, Roadblocks & Arrest (`src/police/`):** Ambient `PATROL_CAR` and `FOOT_OFFICER` patrols, `PoliceDispatchManager` response caps, `RoadblockManager` temporary barriers (`>= 3` stars), `ArrestManager` (`E` surrender, affordable `৳` fines, fictional civic post release), and `JobManager`/`MissionManager` (`P01`, `P02`) integration.
+
+## V0.9 Features — Story Missions & Chapter 1 Campaign
+- **Data-Driven Mission Engine (`src/missions/` & `public/gameplay/`):** JSON-configured `MissionRegistry`, `MissionManager`, `ObjectiveManager` (sequential + `PARALLEL` objective groups), `MissionCheckpoint`, and `CampaignManager` supporting `LOCKED` → `AVAILABLE` → `IN_PROGRESS` → `COMPLETED`/`FAILED` lifecycles with idempotent rewards.
+- **Chapter 1 — A New Beginning (`M01`–`M10`):** 10 playable story missions featuring 5 persistent story characters (**Rafiq**, **Karim**, **Nila**, **Hasan**, **Imran**) and branching `DialoguePanel` conversations.
+- **Mission Journal (`[K]`) & Story HUD:** Track available, active, failed (retryable), and completed missions, set minimap waypoints to mission contacts, and view active story objectives and timers in the HUD.
+
+## V0.8 Features — World Interactions, Jobs & Economy
+- **Bangladeshi Taka (`৳`) Economy & Progression:** Centralized `GameState`, `EconomyManager` (starting balance `৳500`, integer transactions, duplicate-reward prevention, negative-balance protection), `GameplayEvents`, and `ProgressionManager` (XP, levels, and travel/job statistics preserved across map switches).
+- **Playable Jobs (`JobManager` & `JobPanel` `[J]`):** Reachable jobs generated from `RoadGraph`/`PedestrianGraph`: **EasyBike Passenger Trip** (auto-rickshaw), **Sedan Taxi Fare** (sedan), **Hot Meal Delivery** & **Bazar Parcel Dispatch** (inventory-tracked with optional countdowns), and **On-Foot Document Courier**.
+- **World Interactions, Shops & Service Points (`[E]`):** Contextual `InteractionManager` for job providers, pickup/delivery points, **5 fictional Rajshahi shops & vehicle service points** (`ShopPanel`), and stackable **Inventory (`[I]`)** (`water`, `tea`, `bread`, `rice_meal`, `first_aid_kit`, `delivery_package`, `document_envelope`).
+- **A\* Waypoint Navigation:** `WaypointManager` renders a 3D destination beacon and live A\* route guidance on the minimap with automatic deviation recalculation.
+
+## V0.7 Features — Autonomous Traffic and Pedestrian Simulation
+- **Road Navigation Graph:** Directed graph built offline from OSM `world.json` with Bangladesh left-hand lane offsets, speed limits by highway type, and oneway support — no live API calls.
+- **A\* Route Planning:** `Pathfinder` plans vehicle and pedestrian routes; `RoutePlanner` exposes a unified API for random destinations, event-driven replanning, and unreachable-destination fallback.
+- **Autonomous Traffic Vehicles:** Up to 20 electric auto-rickshaws, sedans, and motorcycles navigate the real Shaheb Bazar road network using existing `VehiclePhysics` bicycle model, 9-state AI (`DRIVING` → `BRAKING` → `RECOVERING`), and lookahead steering.
+- **Pedestrian NPCs:** Up to 40 procedural pedestrians (colour-varied low-poly meshes) walk simulated sidewalk networks, react to vehicles within 5 m, and perform basic road crossing.
+- **Population Management:** Distance-based spawn/despawn rings (vehicles: 30–220 m; peds: 15–85 m), configurable density presets (Low/Medium/High), AI at 20–25 Hz, population checks at 1 Hz, and full cleanup on map switching.
+- **Dev HUD:** Traffic vehicle count, pedestrian count, road graph node/edge count, and blocked vehicle count added to the developer telemetry panel.
+
 ## V0.6 Features — Real Asset Integration & Landmark Reconstruction
 - **Casual Rigged Human Character (`character.glb`):** Integrated Polyfork *Suburban Resident* (`CC BY 4.0`, blue casual shirt, trousers, shoes, facial features & hair) scaled to `1.80 m` with full 7-state skeletal animation (`Idle`, `Walk`, `Run`, `Jump_Start`, `Jump_Loop`, `Jump_Land`, `Driving_Loop`).
 - **Textured / Modeled GLB Vehicles (`sedan.glb`, `motorcycle.glb`):** Upgraded **Urban Sedan** (*Boxy Sedan 70s*, `CC BY 4.0`) and **Commuter Motorcycle** (*Touring Motorcycle*, `CC BY 4.0`) with runtime wheel spin (`wheel-*`) and front steering (`steer-*`) pivots in `VehicleAssetLoader`. Bangladeshi **Electric Auto-Rickshaw** retains procedural geometry honestly alongside `auto_rickshaw_starter.blend` pending an authentic EasyBike/Borak GLB model.
@@ -70,12 +115,21 @@ See [docs/10-GEOGRAPHIC-DATA-PIPELINE.md](docs/10-GEOGRAPHIC-DATA-PIPELINE.md), 
 | `W` `A` `S` `D` | Move on foot / Drive & Steer vehicle |
 | `Shift` | Run / Sprint on foot |
 | `Space` | Jump on foot / Handbrake in vehicle |
+| `E` | Interact with nearby shop, job kiosk, pickup, or delivery recipient |
 | `F` | Enter nearby vehicle / Exit vehicle (`<= 12 km/h`) |
+| `I` | Toggle Inventory & Profile panel |
+| `J` | Toggle Jobs & Contracts board |
+| `K` | Toggle Campaign & Mission Journal |
+| `P` | Toggle City Progress, Landmarks & Achievements |
+| `M` | Toggle Full-Screen World Map |
 | `C` | Cycle vehicle camera (`Chase` / `Near` / `Driver`) |
 | `H` | Sound vehicle horn |
 | `Mouse` | Rotate camera (click viewport for Pointer Lock) |
 | `Scroll Wheel` | Adjust on-foot camera follow distance |
-| `R` | Reset position (on foot) / Recover vehicle to nearest road (driving) |
+| `Q` / `1` `2` `3` | Cycle or select equipment (`Unarmed`, `Bamboo Staff`, `Marker Blaster`) |
+| `Left Click` | Primary equipment action (when Pointer Lock active) |
+| `Right Click` | Focus / aim stance |
+| `R` | Reload ranged marker (on foot) / Reset position (on foot) / Recover vehicle (driving) |
 | `Escape` | Release mouse & Pause / Resume |
 
 ## Known Limitations
@@ -89,3 +143,4 @@ See [docs/10-GEOGRAPHIC-DATA-PIPELINE.md](docs/10-GEOGRAPHIC-DATA-PIPELINE.md), 
 - Human character (`character.glb`: *Suburban Resident*), Sedan (`sedan.glb`: *Boxy Sedan 70s*), and Motorcycle (`motorcycle.glb`: *Touring Motorcycle*) are by **Polyfork** under **CC BY 4.0** (see per-asset `LICENSE.md` files and [public/assets/ASSET_MANIFEST.json](public/assets/ASSET_MANIFEST.json)).
 - Reference photography for Shaheb Bazar Boro Jame Mosque (`docs/references/shaheb-bazar-boro-masjid/`) is licensed under **CC BY-SA 4.0** / **CC BY 4.0** via Wikimedia Commons (see [ATTRIBUTION.md](docs/references/shaheb-bazar-boro-masjid/ATTRIBUTION.md)).
 - Engine, procedural geometry, textures, and custom `boro-masjid.glb` reconstruction are original to Project Padma.
+# GTA-Rajshahi
