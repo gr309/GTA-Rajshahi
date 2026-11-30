@@ -1,0 +1,120 @@
+{
+  "rafiq_intro": {
+    "id": "rafiq_intro",
+    "speaker": "Rafiq",
+    "startNode": "start",
+    "nodes": {
+      "start": {
+        "text": "You look new around Shaheb Bazar. Looking for honest work?",
+        "choices": [
+          { "label": "Yes, I need a job.", "next": "accept_path" },
+          { "label": "What kind of work?", "next": "explain_path" },
+          { "label": "Maybe later.", "next": null }
+        ]
+      },
+      "explain_path": {
+        "text": "EasyBike rides, parcel runs, and errands around Zero Point. Pay is fair if you show up on time.",
+        "choices": [
+          { "label": "Sounds good. Count me in.", "next": "accept_path" },
+          { "label": "Maybe later.", "next": null }
+        ]
+      },
+      "accept_path": {
+        "text": "Good spirit! Take a short walk to learn the streets, then come back to me when you are ready for your first ride.",
+        "action": "COMPLETE_DIALOGUE",
+        "choices": []
+      }
+    }
+  },
+  "karim_lunch": {
+    "id": "karim_lunch",
+    "speaker": "Karim",
+    "startNode": "start",
+    "nodes": {
+      "start": {
+        "text": "Assalamu Alaikum! Long shift on the streets? Grab some Paratha & Bread or Cha from my shop counter.",
+        "choices": [
+          { "label": "Thanks Karim, I will buy a snack.", "next": "done" }
+        ]
+      },
+      "done": {
+        "text": "Come back anytime—and if you want steady courier work, I always need reliable hands.",
+        "action": "COMPLETE_DIALOGUE",
+        "choices": []
+      }
+    }
+  },
+  "nila_intro": {
+    "id": "nila_intro",
+    "speaker": "Nila",
+    "startNode": "start",
+    "nodes": {
+      "start": {
+        "text": "Karim told me you are dependable. Ready to step up to bigger contracts in Rajshahi?",
+        "choices": [
+          { "label": "Yes, tell me what you need.", "next": "done" },
+          { "label": "Just checking in.", "next": "done" }
+        ]
+      },
+      "done": {
+        "text": "Good. Help Hasan and Imran first, prove your earnings, and then we will run a major dispatch together.",
+        "action": "COMPLETE_DIALOGUE",
+        "choices": []
+      }
+    }
+  },
+  "hasan_brief": {
+    "id": "hasan_brief",
+    "speaker": "Hasan",
+    "startNode": "start",
+    "nodes": {
+      "start": {
+        "text": "Three urgent parcels need to reach three stops before the clock runs out. Are you quick on your feet?",
+        "choices": [
+          { "label": "I am on it!", "next": "done" }
+        ]
+      },
+      "done": {
+        "text": "Collect all three packages and drop them off fast!",
+        "action": "COMPLETE_DIALOGUE",
+        "choices": []
+      }
+    }
+  },
+  "imran_clue": {
+    "id": "imran_clue",
+    "speaker": "Imran",
+    "startNode": "start",
+    "nodes": {
+      "start": {
+        "text": "One of my supplier crates never arrived at the market. Check three spots nearby and bring back the missing package.",
+        "choices": [
+          { "label": "I will search the area.", "next": "done" }
+        ]
+      },
+      "done": {
+        "text": "Look for the clue markers, then bring the package back to me.",
+        "action": "COMPLETE_DIALOGUE",
+        "choices": []
+      }
+    }
+  },
+  "nila_finale": {
+    "id": "nila_finale",
+    "speaker": "Nila",
+    "startNode": "start",
+    "nodes": {
+      "start": {
+        "text": "Outstanding work! You have earned the trust of Shaheb Bazar's operators—from Rafiq's stand to Karim's shop.",
+        "choices": [
+          { "label": "Thank you! What comes next?", "next": "done" }
+        ]
+      },
+      "done": {
+        "text": "Chapter 1 is complete. The city is open—keep exploring and taking contracts!",
+        "action": "COMPLETE_DIALOGUE",
+        "choices": []
+      }
+    }
+  }
+}

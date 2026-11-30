@@ -24,6 +24,7 @@ export class PauseMenu {
 
     this.el = document.createElement('div');
     this.el.className = 'menu-overlay ui-interactive';
+    this.el.style.display = 'none';
 
     const qualityOptions = Object.values(GAME_CONFIG.qualityPresets)
       .map(
@@ -89,8 +90,32 @@ export class PauseMenu {
             <button type="button" class="btn-primary" id="btn-resume-game">
               Resume
             </button>
+            <button type="button" class="btn-secondary" id="btn-pause-save">
+              Save Game
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-load">
+              Load Game
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-map">
+              Map (M)
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-progress">
+              Progress &amp; Achievements (P)
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-settings">
+              Settings
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-controls">
+              Controls
+            </button>
             <button type="button" class="btn-secondary" id="btn-reset-player">
               Reset Position (R)
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-restart">
+              Restart Session
+            </button>
+            <button type="button" class="btn-secondary" id="btn-pause-main-menu">
+              Return to Main Menu
             </button>
           </div>
 
@@ -130,6 +155,14 @@ export class PauseMenu {
     devToggle.addEventListener('change', () => {
       this.callbacks.onToggleDevStats(devToggle.checked);
     });
+    this.el.querySelector('#btn-pause-save')?.addEventListener('click', () => this.callbacks.onSaveGame?.());
+    this.el.querySelector('#btn-pause-load')?.addEventListener('click', () => this.callbacks.onLoadGame?.());
+    this.el.querySelector('#btn-pause-map')?.addEventListener('click', () => this.callbacks.onOpenMap?.());
+    this.el.querySelector('#btn-pause-progress')?.addEventListener('click', () => this.callbacks.onOpenProgress?.());
+    this.el.querySelector('#btn-pause-settings')?.addEventListener('click', () => this.callbacks.onOpenSettings?.());
+    this.el.querySelector('#btn-pause-controls')?.addEventListener('click', () => this.callbacks.onOpenControls?.());
+    this.el.querySelector('#btn-pause-restart')?.addEventListener('click', () => this.callbacks.onRestartSession?.());
+    this.el.querySelector('#btn-pause-main-menu')?.addEventListener('click', () => this.callbacks.onReturnToMenu?.());
   }
 
   /** @param {string | null} attribution */

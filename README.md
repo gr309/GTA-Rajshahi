@@ -1,4 +1,4 @@
-# Project Padma
+# Project Padma (V1.0.0-alpha)
 
 A browser-based 3D open-world game prototype inspired by **Rajshahi, Bangladesh** (working title: **Project Padma**).
 

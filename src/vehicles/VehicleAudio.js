@@ -3,7 +3,10 @@
  * horn signals, and braking feedback. Gracefully no-ops in headless/Node environments.
  */
 export class VehicleAudio {
-  constructor() {
+  /** @param {import('../audio/AudioManager.js').AudioManager | null} [audioManager=null] */
+  constructor(audioManager = null) {
+    this.audioManager = audioManager;
+    this._ownsCtx = false;
     this._ctx = null;
     this._master = null;
     this._engineOsc = null;
@@ -13,8 +16,18 @@ export class VehicleAudio {
     this._active = false;
   }
 
-  /** Lazily create AudioContext safely after user gesture. */
+  /** Lazily create or attach to shared AudioContext safely after user gesture. */
   _ensureContext() {
+    if (this.audioManager) {
+      if (!this.audioManager.unlock() || !this.audioManager.ctx) return false;
+      if (this._ctx === this.audioManager.ctx && this._engineOsc) return true;
+      this._ctx = this.audioManager.ctx;
+      this._master = this.audioManager.buses.vehicle ?? this.audioManager.buses.master;
+      this._ownsCtx = false;
+      this._buildEngineNodes(this._ctx, this._master);
+      return true;
+    }
+
     if (this._ctx) {
       if (this._ctx.state === 'suspended') {
         this._ctx.resume().catch(() => {});
@@ -30,32 +43,36 @@ export class VehicleAudio {
       const master = ctx.createGain();
       master.gain.value = 0.18;
       master.connect(ctx.destination);
-
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = 60;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 260;
-
-      const engGain = ctx.createGain();
-      engGain.gain.value = 0;
-
-      osc.connect(filter);
-      filter.connect(engGain);
-      engGain.connect(master);
-      osc.start();
-
       this._ctx = ctx;
       this._master = master;
-      this._engineOsc = osc;
-      this._engineFilter = filter;
-      this._engineGain = engGain;
+      this._ownsCtx = true;
+      this._buildEngineNodes(ctx, master);
       return true;
     } catch {
       return false;
     }
+  }
+
+  _buildEngineNodes(ctx, dest) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 60;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 260;
+
+    const engGain = ctx.createGain();
+    engGain.gain.value = 0;
+
+    osc.connect(filter);
+    filter.connect(engGain);
+    engGain.connect(dest);
+    osc.start();
+
+    this._engineOsc = osc;
+    this._engineFilter = filter;
+    this._engineGain = engGain;
   }
 
   setMuted(muted) {
@@ -143,7 +160,7 @@ export class VehicleAudio {
       }
       this._engineOsc = null;
     }
-    if (this._ctx && this._ctx.state !== 'closed') {
+    if (this._ownsCtx && this._ctx && this._ctx.state !== 'closed') {
       this._ctx.close().catch(() => {});
     }
     this._ctx = null;

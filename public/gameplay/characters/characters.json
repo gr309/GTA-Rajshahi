@@ -1,0 +1,47 @@
+[
+  {
+    "id": "rafiq",
+    "name": "Rafiq",
+    "role": "Transportation Operator",
+    "description": "A veteran EasyBike stand operator near Zero Point who helps newcomers get started.",
+    "color": 16096779,
+    "anchor": { "x": 6, "z": -6 },
+    "missions": ["M01", "M02", "M03"]
+  },
+  {
+    "id": "karim",
+    "name": "Karim",
+    "role": "Shop Owner",
+    "description": "Owner of Padma Corner Grocery who supplies local snacks and urgent deliveries.",
+    "color": 3461017,
+    "anchor": { "x": -16, "z": -14 },
+    "missions": ["M04", "M05", "M06"]
+  },
+  {
+    "id": "nila",
+    "name": "Nila",
+    "role": "Business Contact",
+    "description": "An independent logistics coordinator operating near Shaheb Bazar.",
+    "color": 11031031,
+    "anchor": { "x": 20, "z": 12 },
+    "missions": ["M06", "M09", "M10"]
+  },
+  {
+    "id": "hasan",
+    "name": "Hasan",
+    "role": "Courier Coordinator",
+    "description": "Runs fast multi-stop courier dispatches across central Rajshahi.",
+    "color": 3899350,
+    "anchor": { "x": -22, "z": 16 },
+    "missions": ["M07"]
+  },
+  {
+    "id": "imran",
+    "name": "Imran",
+    "role": "Local Contact",
+    "description": "A neighborhood trader trying to recover a misplaced shipment.",
+    "color": 15946334,
+    "anchor": { "x": 14, "z": -24 },
+    "missions": ["M08"]
+  }
+]

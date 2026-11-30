@@ -1,0 +1,55 @@
+[
+  {
+    "id": "P01",
+    "chapterId": "police-side",
+    "title": "A Costly Mistake (Optional)",
+    "description": "Learn how fictional law enforcement responds to offences, warnings, and fines.",
+    "giver": "rafiq",
+    "prerequisites": [],
+    "minLevel": 1,
+    "startAnchor": { "x": 6, "z": -6 },
+    "rewards": { "money": 50, "xp": 25 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "p01_reach",
+        "type": "REACH_LOCATION",
+        "description": "Visit Zero Point Civic Post area",
+        "anchor": { "x": -34, "z": -28 },
+        "radius": 6.0
+      }
+    ]
+  },
+  {
+    "id": "P02",
+    "chapterId": "police-side",
+    "title": "Under Pressure (Optional)",
+    "description": "Complete a fast parcel run without getting arrested.",
+    "giver": "hasan",
+    "prerequisites": [],
+    "minLevel": 1,
+    "failOnArrest": true,
+    "maxWantedLevel": 3,
+    "startAnchor": { "x": -22, "z": 16 },
+    "rewards": { "money": 200, "xp": 60 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "p02_collect",
+        "type": "COLLECT_ITEM",
+        "description": "Collect urgent parcel",
+        "itemId": "delivery_package",
+        "anchor": { "x": -20, "z": 14 },
+        "radius": 4.5
+      },
+      {
+        "id": "p02_deliver",
+        "type": "DELIVER_ITEM",
+        "description": "Deliver parcel to East Bazar",
+        "itemId": "delivery_package",
+        "anchor": { "x": 26, "z": 4 },
+        "radius": 5.0
+      }
+    ]
+  }
+]

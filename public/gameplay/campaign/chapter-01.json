@@ -1,0 +1,10 @@
+{
+  "id": "chapter-01",
+  "title": "Chapter 1 — A New Beginning",
+  "description": "Start from Shaheb Bazar Zero Point, meet local operators, earn your first Taka, and establish your reputation.",
+  "missionIds": ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10"],
+  "completionReward": {
+    "money": 0,
+    "xp": 50
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "C01",
+    "chapterId": "combat-side",
+    "title": "Training Ground (Optional)",
+    "description": "Test your arcade combat controls on a non-human practice target.",
+    "giver": "rafiq",
+    "prerequisites": [],
+    "minLevel": 1,
+    "startAnchor": { "x": 6, "z": -6 },
+    "rewards": { "money": 60, "xp": 30 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "c01_target",
+        "type": "DEFEAT_HOSTILE_NPC",
+        "description": "Hit and defeat 1 training target",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "C02",
+    "chapterId": "combat-side",
+    "title": "Trouble in Town (Optional)",
+    "description": "Defeat 2 fictional troublemakers near the bazar and use a medical item.",
+    "giver": "karim",
+    "prerequisites": [],
+    "minLevel": 1,
+    "startAnchor": { "x": -16, "z": -14 },
+    "rewards": { "money": 180, "xp": 60 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "c02_defeat",
+        "type": "DEFEAT_HOSTILE_NPC",
+        "description": "Defeat 2 hostile encounters",
+        "count": 2
+      },
+      {
+        "id": "c02_heal",
+        "type": "USE_MEDICAL_ITEM",
+        "description": "Use a food, drink, or first-aid item [I]",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "C03",
+    "chapterId": "combat-side",
+    "title": "Back on the Road (Optional)",
+    "description": "Repair a damaged vehicle at Zero Point Vehicle Service.",
+    "giver": "rafiq",
+    "prerequisites": [],
+    "minLevel": 1,
+    "startAnchor": { "x": 6, "z": -6 },
+    "rewards": { "money": 100, "xp": 40 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "c03_repair",
+        "type": "REPAIR_VEHICLE",
+        "description": "Repair a vehicle at Zero Point Vehicle Service [E]",
+        "count": 1
+      }
+    ]
+  }
+]

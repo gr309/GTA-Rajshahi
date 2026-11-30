@@ -1,5 +1,7 @@
 import { Minimap } from './Minimap.js';
 import { VehicleHUD } from './VehicleHUD.js';
+import { WantedHUD } from './WantedHUD.js';
+import { HealthHUD } from './HealthHUD.js';
 
 /**
  * Minimal immersive in-game HUD:
@@ -25,6 +27,13 @@ export class HUD {
 
     this.el.innerHTML = `
       <div class="hud-crosshair" aria-hidden="true"></div>
+      <div class="hud-gameplay-bar" id="hud-gameplay-bar">
+        <span class="hud-money" id="hud-money">৳500</span>
+        <span class="hud-level" id="hud-level">Lv 1</span>
+        <span class="hud-clock" id="hud-clock">08:30 AM • Clear</span>
+        <span class="hud-job-status" id="hud-job-status">No active job • [J] Jobs • [I] Inventory • [P] Progress</span>
+      </div>
+      <div class="hud-interact-prompt" id="hud-interact-prompt" style="display: none;"></div>
       <div class="hud-lock-hint" id="hud-lock-hint">
         Click viewport to control camera &bull; <kbd>Esc</kbd> to pause
       </div>
@@ -41,6 +50,18 @@ export class HUD {
         <div class="hud-dev-row"><span>Clip</span><strong id="hud-clip">-</strong></div>
         <div class="hud-dev-row"><span>Blend</span><strong id="hud-blend">Steady</strong></div>
         <div class="hud-dev-row"><span>Speed</span><strong id="hud-speed">0.0 m/s (Gnd)</strong></div>
+        <div class="hud-dev-sep"></div>
+        <div class="hud-dev-row"><span>Traffic</span><strong id="hud-traffic">0 veh</strong></div>
+        <div class="hud-dev-row"><span>Pedestrians</span><strong id="hud-peds">0 npc</strong></div>
+        <div class="hud-dev-row"><span>NavNodes</span><strong id="hud-navnodes">-</strong></div>
+        <div class="hud-dev-row"><span>Blocked</span><strong id="hud-blocked">0</strong></div>
+        <div class="hud-dev-sep"></div>
+        <div class="hud-dev-row"><span>Wanted</span><strong id="hud-wanted">0* (0pt)</strong></div>
+        <div class="hud-dev-row"><span>Police</span><strong id="hud-police">0 units</strong></div>
+        <div class="hud-dev-row"><span>PoliceAI</span><strong id="hud-police-ms">0.0 ms</strong></div>
+        <div class="hud-dev-sep"></div>
+        <div class="hud-dev-row"><span>Chunk</span><strong id="hud-chunk">-</strong></div>
+        <div class="hud-dev-row"><span>Stream</span><strong id="hud-stream">-</strong></div>
       </div>
       <div class="hud-location-badge">
         <div class="hud-location-title" id="hud-location-title">SHAHEB BAZAR</div>
@@ -64,11 +85,27 @@ export class HUD {
     this._clipEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-clip'));
     this._blendEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-blend'));
     this._speedEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-speed'));
+    this._trafficEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-traffic'));
+    this._pedsEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-peds'));
+    this._navNodesEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-navnodes'));
+    this._blockedEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-blocked'));
+    this._wantedEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-wanted'));
+    this._policeEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-police'));
+    this._policeMsEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-police-ms'));
+    this._chunkEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-chunk'));
+    this._streamEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-stream'));
     this._locationTitleEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-location-title'));
     this._stanceEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-stance'));
     this._attributionEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-attribution'));
+    this._moneyEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-money'));
+    this._levelEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-level'));
+    this._clockEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-clock'));
+    this._jobStatusEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-job-status'));
+    this._interactPromptEl = /** @type {HTMLElement} */ (this.el.querySelector('#hud-interact-prompt'));
     this.minimap = new Minimap(this.el);
     this.vehicleHud = new VehicleHUD(this.el);
+    this.wantedHud = new WantedHUD(this.el);
+    this.healthHud = new HealthHUD(this.el);
 
     this._lastUpdateTime = 0;
     this.setDevStatsVisible(this.showDevStats);
@@ -124,7 +161,23 @@ export class HUD {
       nearbyVehicle = null,
       vehicleCameraMode = 'Chase',
       vehicles = [],
+      simulationStats = null,
+      gameplay = null,
+      nav = null,
+      law = null,
+      combat = null,
+      streamingStats = null,
     } = data;
+
+    this.wantedHud.update(law);
+    this.healthHud.update(combat);
+
+    if (gameplay?.interactPrompt) {
+      this._interactPromptEl.innerHTML = `Press <kbd>E</kbd> &bull; ${gameplay.interactPrompt}`;
+      this._interactPromptEl.style.display = 'block';
+    } else {
+      this._interactPromptEl.style.display = 'none';
+    }
 
     this.vehicleHud.update({
       dt,
@@ -146,7 +199,8 @@ export class HUD {
         activeVehicle.position.z,
         activeVehicle.yaw,
         vehicles,
-        activeVehicle
+        activeVehicle,
+        nav
       );
     } else {
       let stance = 'Idle';
@@ -155,7 +209,29 @@ export class HUD {
       else if (player.horizontalSpeed > 0.2) stance = `Walking (${player.horizontalSpeed.toFixed(1)} m/s)`;
 
       this._stanceEl.textContent = `Rajshahi \u2022 ${stance}`;
-      this.minimap.update(player.position.x, player.position.z, player.yaw, vehicles, null);
+      this.minimap.update(player.position.x, player.position.z, player.yaw, vehicles, null, nav);
+    }
+
+    if (gameplay) {
+      this._moneyEl.textContent = `৳${gameplay.money ?? 500}`;
+      this._levelEl.textContent = `Lv ${gameplay.level ?? 1} (${gameplay.xp ?? 0} XP)`;
+      if (this._clockEl && gameplay.worldClock) {
+        this._clockEl.textContent = `${gameplay.worldClock} • ${gameplay.weatherLabel ?? 'Clear'}`;
+      }
+      const dist = typeof gameplay.waypointDistance === 'number'
+        ? ` (${Math.round(gameplay.waypointDistance)} m)`
+        : '';
+      if (gameplay.activeMission) {
+        const m = gameplay.activeMission;
+        const obj = m.currentObjectiveDef?.description ?? 'In Progress';
+        const prog = gameplay.missionProgress ? ` [${gameplay.missionProgress}]` : '';
+        const timer = typeof m.remainingTimeSec === 'number' ? ` • ${Math.ceil(m.remainingTimeSec)}s` : '';
+        this._jobStatusEl.textContent = `[Story ${m.id}] ${obj}${prog}${dist}${timer}`;
+      } else if (gameplay.activeJob) {
+        this._jobStatusEl.textContent = `[Job] ${gameplay.activeJob.title}: ${gameplay.activeJob.currentObjective}${dist}`;
+      } else {
+        this._jobStatusEl.textContent = 'Free Roam • [K] Journal • [J] Jobs • [I] Inventory';
+      }
     }
 
     if (this.showDevStats) {
@@ -179,10 +255,32 @@ export class HUD {
         const groundLabel = player.grounded ? 'Grounded' : 'Airborne';
         this._speedEl.textContent = `${player.horizontalSpeed.toFixed(1)} m/s (${groundLabel})`;
       }
+      if (simulationStats) {
+        const t = simulationStats.traffic ?? {};
+        const n = simulationStats.npcs ?? {};
+        this._trafficEl.textContent = `${t.vehicles ?? 0} veh`;
+        this._pedsEl.textContent = `${n.npcs ?? 0} npc`;
+        this._navNodesEl.textContent = `${simulationStats.nodeCount ?? 0}n / ${simulationStats.edgeCount ?? 0}e`;
+        this._blockedEl.textContent = String(t.blocked ?? 0);
+      }
+      if (law) {
+        this._wantedEl.textContent = `${law.wantedLevel ?? 0}* (${law.wantedPoints ?? 0}pt)`;
+        this._policeEl.textContent = `${law.units ?? 0}u / ${law.roadblocks ?? 0}rb`;
+        this._policeMsEl.textContent = `${law.aiMs ?? 0} ms`;
+      }
+      if (streamingStats) {
+        this._chunkEl.textContent = streamingStats.currentChunkId ?? '-';
+        this._streamEl.textContent = `${streamingStats.activeChunks}A/${streamingStats.prefetchedChunks}P (${streamingStats.buildMs}ms)`;
+      } else {
+        this._chunkEl.textContent = 'Static';
+        this._streamEl.textContent = '-';
+      }
     }
   }
 
   dispose() {
+    this.healthHud.dispose();
+    this.wantedHud.dispose();
     this.vehicleHud.dispose();
     this.minimap.dispose();
     this.el.remove();

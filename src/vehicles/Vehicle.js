@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { VehicleCondition } from './VehicleCondition.js';
+import { VehicleFuel } from './FuelManager.js';
 
 /**
  * Base vehicle entity managing physical simulation state, visual model assembly,
@@ -45,6 +47,9 @@ export class Vehicle {
 
     /** @type {import('../player/Player.js').Player | null} */
     this.driver = null;
+    this.ownership = spawn.ownership ?? 'PUBLIC_AVAILABLE';
+    this.condition = new VehicleCondition(this.id);
+    this.fuel = new VehicleFuel(this.config);
     this.isFallback = true;
 
     this.group = new THREE.Group();

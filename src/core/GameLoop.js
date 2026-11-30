@@ -19,6 +19,8 @@ export class GameLoop {
     // Performance metrics updated once every 0.25s without per-frame allocation
     this._fpsAccumulator = 0;
     this._frameCount = 0;
+    this._minFrameIntervalMs = 0;
+    this._lastRenderTime = 0;
     this.fps = 60;
     this.frameTimeMs = 16.67;
 
@@ -48,10 +50,20 @@ export class GameLoop {
     this._lastTime = performance.now();
   }
 
+  /** @param {number} fpsLimit 0 = unlimited */
+  setFpsLimit(fpsLimit) {
+    this._minFrameIntervalMs = fpsLimit > 0 ? 1000 / fpsLimit : 0;
+  }
+
   /** @param {number} now */
   _tick(now) {
     if (!this._running) return;
     this._rafId = requestAnimationFrame(this._tick);
+
+    if (this._minFrameIntervalMs > 0 && now - this._lastRenderTime < this._minFrameIntervalMs * 0.92) {
+      return;
+    }
+    this._lastRenderTime = now;
 
     const rawDt = (now - this._lastTime) * 0.001;
     this._lastTime = now;

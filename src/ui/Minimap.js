@@ -168,14 +168,16 @@ export class Minimap {
   }
 
   /**
-   * Draw centered minimap view around player (or driven vehicle) and nearby parked vehicles.
+   * Draw centered minimap view around player (or driven vehicle), parked vehicles,
+   * optional navigation route, active waypoint, and shop/job markers.
    * @param {number} playerX
    * @param {number} playerZ
    * @param {number} playerYaw
    * @param {Array<import('../vehicles/Vehicle.js').Vehicle>} [vehicles]
    * @param {import('../vehicles/Vehicle.js').Vehicle | null} [activeVehicle]
+   * @param {{ waypoint?: { x:number, z:number, kind?:string } | null, routePoints?: Array<{x:number,z:number}>, markers?: Array<{x:number,z:number,type:string}> }} [nav]
    */
-  update(playerX, playerZ, playerYaw, vehicles = [], activeVehicle = null) {
+  update(playerX, playerZ, playerYaw, vehicles = [], activeVehicle = null, nav = null) {
     const ctx = this.ctx;
     if (!ctx) return;
 
@@ -208,6 +210,69 @@ export class Minimap {
       s,
       s
     );
+
+    // Draw shop, job provider, police station & roadblock markers
+    const markers = nav?.markers ?? [];
+    for (let i = 0; i < markers.length; i += 1) {
+      const m = markers[i];
+      const mx = s * 0.5 + (m.x - playerX) * canvasPerMeter;
+      const mz = s * 0.5 + (m.z - playerZ) * canvasPerMeter;
+      if (mx < -6 || mx > s + 6 || mz < -6 || mz > s + 6) continue;
+      if (m.type === 'POLICE_UNIT') {
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(mx, mz, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (m.type === 'ROADBLOCK') {
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(mx - 3, mz - 3, 6, 6);
+      } else {
+        ctx.fillStyle = m.type === 'JOB_PROVIDER'
+          ? '#f59e0b'
+          : m.type === 'NPC'
+            ? '#facc15'
+            : m.type === 'SERVICE'
+              ? '#60a5fa'
+              : '#34d399';
+        ctx.fillRect(mx - 2.5, mz - 2.5, 5, 5);
+      }
+    }
+
+    // Draw active navigation route polyline
+    const route = nav?.routePoints ?? [];
+    if (route.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < route.length; i += 1) {
+        const rx = s * 0.5 + (route[i].x - playerX) * canvasPerMeter;
+        const rz = s * 0.5 + (route[i].z - playerZ) * canvasPerMeter;
+        if (i === 0) ctx.moveTo(rx, rz);
+        else ctx.lineTo(rx, rz);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw active waypoint pin (clamped to radar border if outside view)
+    if (nav?.waypoint) {
+      const dx = (nav.waypoint.x - playerX) * canvasPerMeter;
+      const dz = (nav.waypoint.z - playerZ) * canvasPerMeter;
+      const maxR = s * 0.5 - 7;
+      const distPx = Math.hypot(dx, dz);
+      const scale = distPx > maxR ? maxR / distPx : 1;
+      const wx = s * 0.5 + dx * scale;
+      const wz = s * 0.5 + dz * scale;
+      ctx.fillStyle = nav.waypoint.kind === 'pickup' ? '#38bdf8' : '#facc15';
+      ctx.strokeStyle = '#0c1520';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(wx, wz, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Draw parked / unoccupied vehicle markers within visible radar span
     for (let i = 0; i < vehicles.length; i += 1) {

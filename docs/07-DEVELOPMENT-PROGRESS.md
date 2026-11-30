@@ -1,8 +1,8 @@
 # Project Padma — Development Progress
 
 ## Current Status
-- **Active Version:** V0.6 — Real Asset Integration
-- **Current Stage:** Replaced yellow mannequin, procedural Sedan, procedural Motorcycle, and generic Shaheb Bazar Boro Jame Mosque block with licensed CC BY 4.0 GLBs + photo-referenced PBR mosque GLB; established Blender-to-Three.js asset pipeline & GLB validator (`npm run asset:validate`). Electric Auto-Rickshaw GLB and remaining corner buildings are honestly tracked as missing external assets with starter `.blend` scaffolding.
+- **Active Version:** V1.0.0-alpha — Alpha Release and Final Stabilization
+- **Current Stage:** Completed codebase audit, WebGL compatibility guard, emergency fuel recovery at `৳0`, shop hours UI, production debug gating, `110/110` passing tests, `vite preview` production verification, and V1.0 Alpha release documentation (`docs/87`–`92`, `CHANGELOG.md`).
 
 ---
 
@@ -77,3 +77,126 @@
   - **Documentation:** Updated `ASSET_MANIFEST.json`, `docs/24`, `docs/25`, `README.md`, per-asset `LICENSE.md` files, and added `docs/26-V06-REAL-ASSET-INTEGRATION.md`.
 - **Verification:**
   - `npm test`, `npm run asset:validate`, `npm run map:validate`, `npm run build`, and live headless Chrome Before/After inspection (`0` console/page errors, `88–104` draw calls, `65.2k–68.9k` tris).
+### V0.7 — Autonomous Traffic and Pedestrian Simulation
+- **Date:** 2026-11-29
+- **Status:** Completed
+- **Summary:**
+  - **Navigation Graph:** `RoadGraph` builds directed vehicle lanes with Bangladesh left-hand offsets and speed limits; `PedestrianGraph` generates simulated sidewalk network; both built once from `world.json` by `PopulationManager`.
+  - **A\* Pathfinding:** `Pathfinder` with binary min-heap, travel-time cost, `maxNodes` guard against disconnected graphs, and `RoutePlanner` unified API.
+  - **Traffic Simulation:** `TrafficManager` spawns 6–20 autonomous vehicles per density preset; `TrafficVehicleAI` 9-state machine with lookahead steering, forward cone obstacle detection, stuck recovery; `IntersectionManager` token-based occupancy with auto-release anti-deadlock.
+  - **Pedestrian NPCs:** `NPCManager` spawns 12–40 pedestrians; `PedestrianAI` 8-state machine; NPC-NPC separation at 20 Hz; vehicle reaction within 5 m.
+  - **Population Management:** `PopulationManager` coordinates all subsystems; distance-based spawn/despawn; density presets `low`/`medium`/`high`; full disposal on map switch.
+  - **HUD:** Added Traffic / Pedestrians / NavNodes / Blocked telemetry rows.
+  - **Documentation:** Created `docs/27` through `docs/30`.
+- **Verification:**
+  - `npm test`: **69/69 passing** (49 existing + 20 new V0.7 tests).
+  - `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser verification: autonomous vehicles spawn and navigate roads, pedestrians walk sidewalks, player can drive among traffic with existing `F`/camera controls intact.
+
+
+---
+
+### V0.8 — World Interactions, Jobs and Economy
+- **Date:** 2026-11-29
+- **Status:** Completed
+- **Summary:**
+  - **Gameplay State, Events & Progression:** Implemented `GameState.js`, `GameplayEvents.js`, and `ProgressionManager.js` (XP, levels, distance travelled, job stats).
+  - **Economy & Inventory:** Implemented `EconomyManager.js` (`৳500` starting balance, integer BDT ledger, negative-balance and duplicate-reward protection) and `InventoryManager.js` (`ItemRegistry` with `water`, `tea`, `bread`, `rice_meal`, `first_aid_kit`, `delivery_package`, `document_envelope`).
+  - **World Interactions, Shops & Service Points:** Implemented `InteractionManager.js` (`E` key, priority selection, 3D markers) and `ShopManager.js` (5 fictional Rajshahi shops + vehicle recovery service point).
+  - **Waypoint Navigation & Job System:** Implemented `WaypointManager.js` (3D beacon + A* route rendering on `Minimap.js`) and `JobManager.js` (`JobGenerator`, shared `TransportJobController` for Auto-Rickshaw & Sedan Taxi, shared `DeliveryJobController` for Food & Parcel Delivery, and on-foot `CourierJobController`).
+  - **UI & Input Gating:** Added `JobPanel` (`J`), `ShopPanel` (`E`), `InventoryPanel` (`I`), `NotificationManager`, and top HUD gameplay bar (`৳`, level, active job/objective, `[E]` prompt).
+  - **Documentation:** Created `docs/31` through `docs/36` and updated `README.md`.
+- **Verification:**
+  - `npm test`: **76/76 passing** (`69` existing + `7` comprehensive V0.8 gameplay lifecycle tests in `tests/gameplay.test.js`).
+  - `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E verification (`verify_v08_live.py`): Verified initial `৳500`, Job Board acceptance, Auto-Rickshaw passenger pickup & drop-off (`+৳57` single payout), shop purchase (`-৳35` for Water + Cha), Inventory items, Food Delivery completion (`+৳96`), job cancellation, `padma-para` map switch preserving economy & inventory while clearing active jobs, and `0` runtime errors.
+
+---
+
+### V0.9 — Story Missions and Campaign System
+- **Date:** 2026-11-29
+- **Status:** Completed
+- **Summary:**
+  - **Data-Driven Campaign & Mission Engine:** Externalized `chapter-01.json`, `characters.json`, `chapter-01-dialogues.json`, and `chapter-01-missions.json` under `public/gameplay/`; implemented `MissionRegistry`, `MissionManager`, `ObjectiveManager` (sequential & `PARALLEL` groups, `EARN_MONEY` delta tracking, pause-aware timers), `MissionCheckpoint`, and `CampaignManager`.
+  - **Story Characters & Dialogue:** Implemented `StoryCharacterManager` (**Rafiq**, **Karim**, **Nila**, **Hasan**, **Imran**) and `DialogueManager` + `DialoguePanel` with branching choices and input gating.
+  - **Chapter 1 (`M01`–`M10`):** Implemented all 10 missions (*Welcome to Rajshahi*, *First Ride*, *First Income*, *Lunch Break*, *Special Delivery*, *A New Contact*, *Against the Clock*, *The Missing Package*, *Business Opportunity*, *A New Beginning*) with `MissionJournal` (`K`) and HUD integration.
+  - **Documentation:** Created `docs/37` through `docs/42` and updated `README.md`.
+- **Verification:**
+  - `npm test`: **80/80 passing** (`76` existing + `4` Chapter 1 integration tests in `tests/missions.test.js`).
+  - `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E (`verify_v09_live.py`): Verified `MissionJournal` (`K`), `M01` start & `DialoguePanel` choice progression via `E`/clicks, `M05` timeout failure + retry, `M09` earnings delta, `10/10 (100%)` Chapter 1 completion, and `0` runtime errors.
+
+---
+
+### V0.10 — Police, Wanted Levels and Law Enforcement
+- **Date:** 2026-11-29
+- **Status:** Completed
+- **Summary:**
+  - **Law, Offences & Witnesses:** Implemented `police.config.js`, `OffenceRegistry.js`, `CrimeManager.js`, `WantedManager.js` (0–5 stars, `SEARCHING`, cooldown decay), and `WitnessManager.js` (line-of-sight building occlusion + delayed reporting).
+  - **Police AI, Dispatch, Roadblocks & Arrest:** Implemented `PoliceUnit.js`, `PoliceVehicleAI.js`, `PolicePedestrianAI.js`, `PoliceDispatchManager.js`, `RoadblockManager.js`, `ArrestManager.js`, and `PoliceManager.js` with `Vehicle.ownership` metadata and clean map-switch disposal.
+  - **UI, Jobs & Missions:** Added `WantedHUD.js`, `ArrestPanel.js`, minimap police/roadblock markers, Dev HUD law telemetry, `JobManager` arrest cancellation, and optional side missions `P01`/`P02`.
+  - **Documentation:** Created `docs/43` through `docs/48` and updated `README.md`.
+- **Verification:**
+  - `npm test`: **85/85 passing** (`80` existing + `5` V0.10 law enforcement suites in `tests/law.test.js`).
+  - `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E (`verify_v010_live.py`): Verified `0`-star patrols, 3-star dispatch & roadblocks, `SEARCHING` state, `E` surrender -> `ArrestPanel` (`-৳50`), civic post release, `padma-para` cleanup, and `0` runtime errors.
+
+---
+
+### V0.11 — Combat, Health, Damage and Respawn
+- **Date:** 2026-11-29
+- **Status:** Completed
+- **Summary:**
+  - **Health, Stamina & Damage:** Implemented `combat.config.js`, `HealthComponent.js`, `StaminaManager.js`, `DamageManager.js`, `PlayerController` sprint/jump stamina & fall landing impact, and `HealthHUD.js`.
+  - **Combat, Equipment & Hostiles:** Implemented `EquipmentRegistry.js`, `EquipmentManager.js` (`Q`, `1–3`, `R`, mouse), `HitDetection.js` (building occlusion), `CombatManager.js`, `HostileNPCController.js` (`TRAINING_TARGET` & capped `HOSTILE`), and `combat-side-missions.json` (`C01`–`C03`).
+  - **Vehicle Condition, Medical & Respawn:** Implemented `VehicleCondition.js`, `VehicleRepairManager.js`, `MedicalServiceManager.js`, `PlayerLifecycle.js`, `RespawnManager.js`, and `DefeatPanel.js` with `JobManager`/`MissionManager` defeat & disabled-vehicle failure integration.
+  - **Documentation:** Created `docs/49` through `docs/55` and updated `README.md`.
+- **Verification:**
+  - `npm test`: **90/90 passing** (`85` existing + `5` V0.11 combat/health/respawn suites in `tests/combat.test.js`).
+  - `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E (`verify_v011_live.py`): Verified `Shift+W` stamina drain & recovery, `Digit3`/`KeyR` blaster equip & reload, training target damage, `ShopPanel` `#btn-repair-vehicle` (`0% -> 100%`, `-৳150`), `DefeatPanel` -> clinic respawn (`100 HP`, `100 ST`, `-৳100`), `padma-para` state preservation, and `0` runtime errors.
+
+---
+
+### V0.12 — Persistence, Main Menu, Settings and Audio
+- **Date:** 2026-11-29
+- **Status:** Completed
+- **Summary:**
+  - **Application Lifecycle & Menus:** Implemented `ApplicationState.js`, `Application.js`, `SessionManager.js`, `MainMenu.js`, `LoadingScreen.js`, and extended `PauseMenu.js` with Save/Load/Map/Settings/Controls/Restart/Return-to-Menu.
+  - **Persistence & Recovery:** Implemented `SaveSchema.js`, `SaveMigration.js`, `SaveValidator.js`, `IndexedDBStorage.js`, `SaveManager.js`, `AutosaveManager.js`, and `SaveLoadPanel.js` (1 autosave + 5 manual slots, backup recovery, safe position restoration, JSON export/import).
+  - **Settings, Input & Audio:** Implemented `SettingsManager.js`, `GraphicsSettings.js`, `SettingsPanel.js`, `InputBindings.js`, `ControlsPanel.js`, `AudioRegistry.js`, `AudioManager.js`, `AmbientAudio.js`, `MusicController.js`, and `AudioManager`-integrated `VehicleAudio.js`.
+  - **Map & Tutorial:** Implemented `[M]` `WorldMapPanel.js`, `WaypointManager.js` priority (`MISSION > JOB > CUSTOM`), and `TutorialManager.js`.
+  - **Documentation:** Created `docs/56` through `docs/63` and updated `README.md`.
+- **Verification:**
+  - `npm test`: **95/95 passing** (`90` existing + `5` V0.12 persistence/settings/audio/lifecycle suites in `tests/persistence_v012.test.js`).
+  - `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E (`verify_v012_live.py`): Verified Main Menu -> New Game (`2189 ms`), `[M]` Full-Screen Map waypoint, IndexedDB save -> browser reload -> `Continue` restoration (`৳850`, `water: 2`, `M01`), Settings & Controls persistence (`low` preset, `0.45` master volume, `KeyV` jump), Return-to-Menu clean restart (`33 MB` heap), and `0` runtime errors.
+
+---
+
+### V0.13 — Rajshahi World Expansion and Dynamic World Streaming
+- **Date:** 2026-11-30
+- **Status:** Completed (`2000 × 2000 m` / `4 km²` verified; single Overpass `3×3 km` timed out with `HTTP 504`)
+- **Summary:**
+  - **Geographical Pipeline & Chunks:** Built `fetch-osm-data.mjs`, `generate-world-chunks.mjs`, `validate-world-chunks.mjs`, and `WorldCoordinateSystem.js`; generated `64` deterministic `250 × 250 m` chunks (`8,360` buildings, `397` roads, `551` intersections, `55` verified OSM landmarks, `0` duplicates, `0` disconnected road components).
+  - **Dynamic Streaming & Resource Management:** Implemented `WorldStreamingManager.js`, `WorldChunk.js`, `ChunkLoader.js`, `ChunkBuilder.js`, `ChunkResourceManager.js`, `SimulationLODManager.js`, `PhysicsWorld.removeCollidersByOwner()`, and `World.js` streaming integration.
+  - **Global Navigation, Save/Load & UI:** Implemented `HierarchicalPathfinder.js`, `PointOfInterestRegistry.js`, `SessionManager` `ensureStreamingAt()`, `WorldMapPanel` landmark rendering, and Dev HUD `Chunk`/`Stream` telemetry + chunk boundary debug visualization.
+  - **Documentation:** Created `docs/64` through `docs/72` and updated `README.md`.
+- **Verification:**
+  - `npm test`: **102/102 passing** (`95` existing + `7` V0.13 streaming/projection/navigation suites in `tests/streaming_v013.test.js`).
+  - `npm run world:validate`, `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E (`verify_v013_live.py`): Verified `rajshahi-expanded` load (`4,707 ms`, `17` active chunks), `66`-waypoint cross-chunk route on `[M]` map, `KeyW` driving + outer chunk `chunk_2_-2` streaming & disposal (`334` geometries / `320` materials disposed), save/reload/`Continue` restoration at `(620, -418)` (`chunkReady: true`, `235 MB` heap), simulated chunk failure + `retryChunk()` recovery, and `0` runtime errors.
+
+---
+
+### V0.14 — Final Gameplay Integration and Alpha Preparation
+- **Date:** 2026-11-30
+- **Status:** Completed (V1.0 Alpha Baseline)
+- **Summary:**
+  - **World Clock & Dynamic Weather:** Implemented `TimeOfDayManager.js` (24h clock, `DAWN`/`DAY`/`DUSK`/`NIGHT` lighting & population schedules) and `WeatherManager.js` (`CLEAR`, `OVERCAST`, `LIGHT_RAIN`, `MONSOON_RAIN`, `FOG` with rain particles and wet-road grip scaling).
+  - **Garages, Ownership & Fuel/Battery:** Implemented `FuelManager.js` (`VehicleFuel`), `GarageManager.js`, and `GaragePanel.js` (`৳800`–`৳2,000` vehicle purchase, summoning, `৳60` refuel/recharge), wired into `VehiclePhysics.js` and `VehicleHUD.js`.
+  - **Shop Hours, Landmark Discovery & Achievements:** Added `openHour`/`closeHour` to `ShopRegistry.js` & `ShopManager.js`; implemented `LandmarkDiscoveryManager.js`, `AchievementManager.js`, and `ProgressPanel.js` (`[P]`); integrated V0.14 SFX and `SaveManager` persistence.
+- **Verification:**
+  - `npm test`: **107/107 passing** (`102` existing + `5` V0.14 alpha suites in `tests/alpha_v014.test.js`).
+  - `npm run world:validate`, `npm run asset:validate`, `npm run map:validate`, `npm run build`: all passed cleanly.
+  - Browser E2E (`verify_v014_live.py`): Verified `ProgressPanel` (`KeyP`), Dusk + `LIGHT_RAIN` weather + `KeyW` Auto-Rickshaw driving with battery drain (`99.99%`), garage vehicle purchase & landmark discovery (`first_landmark`, `vehicle_owner`), Save/Reload/`Continue` persistence, and `0` runtime errors.

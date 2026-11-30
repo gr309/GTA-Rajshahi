@@ -23,6 +23,8 @@ export class PhysicsWorld {
     this._spatialGrid = new Map();
     this._queryStamp = 0;
     this._queryScratch = [];
+    /** @type {string | null} */
+    this.activeOwnerId = null;
 
     this.playableLimitX =
       GAME_CONFIG.world.halfSize - GAME_CONFIG.world.playableMargin;
@@ -44,7 +46,8 @@ export class PhysicsWorld {
    * Register a solid static AABB (buildings, monuments, benches, tree trunks, poles).
    */
   addStaticBox(id, minX, minY, minZ, maxX, maxY, maxZ, opts = {}) {
-    const box = { id, minX, minY, minZ, maxX, maxY, maxZ };
+    const ownerId = opts.ownerId ?? this.activeOwnerId;
+    const box = { id, minX, minY, minZ, maxX, maxY, maxZ, ownerId };
     this.staticColliders.push(box);
     this.supportColliders.push(box);
     if (opts.blocksCamera !== false) {
@@ -72,6 +75,7 @@ export class PhysicsWorld {
       maxY,
       bounds,
       blocksCamera: opts.blocksCamera !== false,
+      ownerId: opts.ownerId ?? this.activeOwnerId,
       _stamp: 0,
     };
     this.polygonColliders.push(poly);
@@ -262,6 +266,20 @@ export class PhysicsWorld {
     }
 
     return closest;
+  }
+
+  /** Remove all static box & polygon colliders registered for a specific chunk ownerId. */
+  removeCollidersByOwner(ownerId) {
+    if (!ownerId) return;
+    this.staticColliders = this.staticColliders.filter((b) => b.ownerId !== ownerId);
+    this.cameraColliders = this.cameraColliders.filter((b) => b.ownerId !== ownerId);
+    this.supportColliders = this.supportColliders.filter((b) => b.ownerId !== ownerId);
+    this.polygonColliders = this.polygonColliders.filter((p) => p.ownerId !== ownerId);
+    for (const [key, list] of this._spatialGrid.entries()) {
+      const kept = list.filter((p) => p.ownerId !== ownerId);
+      if (kept.length === 0) this._spatialGrid.delete(key);
+      else if (kept.length !== list.length) this._spatialGrid.set(key, kept);
+    }
   }
 
   clear() {

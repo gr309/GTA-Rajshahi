@@ -94,7 +94,9 @@ export class VehicleHUD {
       const gear = v.isHandbraking ? 'HOLD' : v.gearLabel;
 
       this._nameEl.textContent = v.config.name;
-      this._camEl.textContent = `${info.cameraMode} [C]`;
+      const condPct = v.condition ? `${v.condition.currentCondition}%` : '100%';
+      const energyTxt = v.fuel ? `${v.fuel.label[0]}:${v.fuel.getPercent()}%` : 'F:100%';
+      this._camEl.textContent = `C:${condPct} • ${energyTxt} • ${info.cameraMode} [C]`;
       this._speedEl.textContent = String(kmh);
       this._gearEl.textContent = gear;
       this._gearEl.dataset.gear = gear;

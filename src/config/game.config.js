@@ -8,6 +8,13 @@ export const GAME_CONFIG = {
   characterConfigUrl: '/assets/characters/default/character.config.json',
 
   maps: {
+    'rajshahi-expanded': {
+      id: 'rajshahi-expanded',
+      label: 'Rajshahi City (Streaming OSM • Expanded)',
+      kind: 'streaming',
+      url: '/worlds/rajshahi',
+      attribution: '© OpenStreetMap contributors (ODbL)',
+    },
     'shaheb-bazar': {
       id: 'shaheb-bazar',
       label: 'Shaheb Bazar, Rajshahi (Real OSM • 500×500m)',

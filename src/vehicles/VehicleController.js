@@ -24,24 +24,29 @@ export class VehicleController {
    * @returns {{ throttle: number, brake: number, steer: number, handbrake: boolean, hornHeld: boolean }}
    */
   sampleInput() {
-    if (this.input.consumeKeyPress('KeyR')) {
+    const isDown = (action, code) =>
+      typeof this.input.isActionDown === 'function' ? this.input.isActionDown(action) : this.input.isKeyDown(code);
+    const consume = (action, code) =>
+      typeof this.input.consumeActionPress === 'function' ? this.input.consumeActionPress(action) : this.input.consumeKeyPress(code);
+
+    if (consume('reload', 'KeyR')) {
       this.onRecoverRequested?.();
     }
-    if (this.input.consumeKeyPress('KeyC')) {
+    if (consume('cameraCycle', 'KeyC')) {
       this.onCameraCycleRequested?.();
     }
 
     const throttle =
-      this.input.isKeyDown('KeyW') || this.input.isKeyDown('ArrowUp') ? 1 : 0;
+      isDown('accelerate', 'KeyW') || this.input.isKeyDown('ArrowUp') ? 1 : 0;
     const brake =
-      this.input.isKeyDown('KeyS') || this.input.isKeyDown('ArrowDown') ? 1 : 0;
+      isDown('brake', 'KeyS') || this.input.isKeyDown('ArrowDown') ? 1 : 0;
 
     let steer = 0;
-    if (this.input.isKeyDown('KeyA') || this.input.isKeyDown('ArrowLeft')) steer += 1;
-    if (this.input.isKeyDown('KeyD') || this.input.isKeyDown('ArrowRight')) steer -= 1;
+    if (isDown('steerLeft', 'KeyA') || this.input.isKeyDown('ArrowLeft')) steer += 1;
+    if (isDown('steerRight', 'KeyD') || this.input.isKeyDown('ArrowRight')) steer -= 1;
 
-    const handbrake = this.input.isKeyDown('Space');
-    const hornHeld = this.input.isKeyDown('KeyH');
+    const handbrake = isDown('handbrake', 'Space');
+    const hornHeld = isDown('horn', 'KeyH');
     if (hornHeld && !this._lastHornDown) {
       this.onHornTriggered?.();
     }

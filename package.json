@@ -1,6 +1,6 @@
 {
   "name": "project-padma",
-  "version": "0.1.0",
+  "version": "1.0.0-alpha.0",
   "private": true,
   "description": "Project Padma — Rajshahi-inspired 3D open-world browser game prototype",
   "type": "module",
@@ -12,6 +12,10 @@
     "map:download": "node scripts/maps/download-osm.mjs",
     "map:process": "node scripts/maps/process-osm.mjs",
     "map:validate": "node scripts/maps/validate-map.mjs",
+    "world:fetch": "node scripts/world/fetch-osm-data.mjs",
+    "world:chunks": "node scripts/world/generate-world-chunks.mjs",
+    "world:validate": "node scripts/world/validate-world-chunks.mjs",
+    "world:stats": "node scripts/world/validate-world-chunks.mjs",
     "asset:validate": "node scripts/assets/validate-glb.mjs"
   },
   "dependencies": {

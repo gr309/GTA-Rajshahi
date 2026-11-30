@@ -31,6 +31,10 @@ export class PlayerController {
 
     /** @type {(() => void) | null} */
     this.onResetRequested = null;
+    /** @type {import('../health/StaminaManager.js').StaminaManager | null} */
+    this.stamina = null;
+    /** @type {((impactSpeedMs: number) => void) | null} */
+    this.onLandingImpact = null;
 
     this._coyoteTimer = 0;
 
@@ -48,7 +52,12 @@ export class PlayerController {
   update(dt, cameraYaw) {
     const cfg = GAME_CONFIG.player;
 
-    if (this.input.consumeKeyPress('KeyR')) {
+    const isDown = (action, code) =>
+      typeof this.input.isActionDown === 'function' ? this.input.isActionDown(action) : this.input.isKeyDown(code);
+    const consume = (action, code) =>
+      typeof this.input.consumeActionPress === 'function' ? this.input.consumeActionPress(action) : this.input.consumeKeyPress(code);
+
+    if (consume('reload', 'KeyR')) {
       if (this.onResetRequested) this.onResetRequested();
       else this.player.reset();
       return;
@@ -56,14 +65,18 @@ export class PlayerController {
 
     let forwardInput = 0;
     let rightInput = 0;
-    if (this.input.isKeyDown('KeyW')) forwardInput += 1;
-    if (this.input.isKeyDown('KeyS')) forwardInput -= 1;
-    if (this.input.isKeyDown('KeyD')) rightInput += 1;
-    if (this.input.isKeyDown('KeyA')) rightInput -= 1;
+    if (isDown('moveForward', 'KeyW')) forwardInput += 1;
+    if (isDown('moveBackward', 'KeyS')) forwardInput -= 1;
+    if (isDown('moveRight', 'KeyD')) rightInput += 1;
+    if (isDown('moveLeft', 'KeyA')) rightInput -= 1;
 
     const hasMoveInput = forwardInput !== 0 || rightInput !== 0;
-    const wantRun = this.input.isKeyDown('ShiftLeft') || this.input.isKeyDown('ShiftRight');
-    this.player.isRunning = wantRun && hasMoveInput;
+    const wantRun = typeof this.input.isActionDown === 'function'
+      ? this.input.isActionDown('sprint')
+      : (this.input.isKeyDown('ShiftLeft') || this.input.isKeyDown('ShiftRight'));
+    const canSprint = !this.stamina || this.stamina.canSprint();
+    this.player.isRunning = wantRun && hasMoveInput && canSprint;
+    this.stamina?.update(dt, this.player.isRunning);
 
     // Camera-relative horizontal basis vectors
     const sinY = Math.sin(cameraYaw);
@@ -103,10 +116,16 @@ export class PlayerController {
     }
 
     // Jump when grounded or within brief curb step-down coyote window
-    if (this.input.consumeKeyPress('Space') && (this.player.grounded || this._coyoteTimer > 0)) {
-      this.player.velocity.y = cfg.jumpSpeed;
-      this.player.grounded = false;
-      this._coyoteTimer = 0;
+    const jumpPressed = typeof this.input.consumeActionPress === 'function'
+      ? this.input.consumeActionPress('jump')
+      : this.input.consumeKeyPress('Space');
+    if (jumpPressed && (this.player.grounded || this._coyoteTimer > 0)) {
+      if (!this.stamina || this.stamina.canPerform(12)) {
+        this.stamina?.consume(12);
+        this.player.velocity.y = cfg.jumpSpeed;
+        this.player.grounded = false;
+        this._coyoteTimer = 0;
+      }
     }
 
     // Smooth character rotation toward movement vector
@@ -116,6 +135,9 @@ export class PlayerController {
       const rotBlend = 1 - Math.exp(-cfg.turnSpeed * dt);
       this.player.yaw += diff * rotBlend;
     }
+
+    const wasGrounded = this.player.grounded;
+    const preVy = this.player.velocity.y;
 
     // Integrate physics & collisions
     if (this.physics) {
@@ -129,6 +151,10 @@ export class PlayerController {
         this.player.velocity.y = 0;
         this.player.grounded = true;
       }
+    }
+
+    if (!wasGrounded && this.player.grounded && preVy < 0) {
+      this.onLandingImpact?.(Math.abs(preVy));
     }
 
     this.player.horizontalSpeed = Math.hypot(this.player.velocity.x, this.player.velocity.z);

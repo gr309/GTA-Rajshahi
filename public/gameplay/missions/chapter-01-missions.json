@@ -1,0 +1,375 @@
+[
+  {
+    "id": "M01",
+    "chapterId": "chapter-01",
+    "title": "Welcome to Rajshahi",
+    "description": "Walk around Zero Point, follow your waypoint, and introduce yourself to Rafiq.",
+    "giver": "rafiq",
+    "prerequisites": [],
+    "minLevel": 1,
+    "startAnchor": { "x": 6, "z": -6 },
+    "rewards": { "money": 0, "xp": 20 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m01_wp",
+        "type": "REACH_LOCATION",
+        "description": "Follow the waypoint near Zero Point",
+        "anchor": { "x": 12, "z": -12 },
+        "radius": 5.0
+      },
+      {
+        "id": "m01_talk_rafiq",
+        "type": "TALK_TO_NPC",
+        "description": "Talk to Rafiq",
+        "npcId": "rafiq",
+        "dialogueId": "rafiq_intro"
+      }
+    ]
+  },
+  {
+    "id": "M02",
+    "chapterId": "chapter-01",
+    "title": "First Ride",
+    "description": "Board an Electric Auto-Rickshaw, drive through two checkpoints, and return to Rafiq.",
+    "giver": "rafiq",
+    "prerequisites": ["M01"],
+    "minLevel": 1,
+    "startAnchor": { "x": 6, "z": -6 },
+    "rewards": { "money": 50, "xp": 30 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m02_meet_rafiq",
+        "type": "REACH_LOCATION",
+        "description": "Meet Rafiq near the Zero Point stand",
+        "anchor": { "x": 6, "z": -6 },
+        "radius": 4.5
+      },
+      {
+        "id": "m02_enter_rick",
+        "type": "ENTER_VEHICLE",
+        "description": "Enter an Electric Auto-Rickshaw",
+        "vehicleType": "auto-rickshaw"
+      },
+      {
+        "id": "m02_cp1",
+        "type": "DRIVE_TO_LOCATION",
+        "description": "Drive to Checkpoint 1 (Natore Road)",
+        "anchor": { "x": 28, "z": -6 },
+        "radius": 7.0,
+        "vehicleType": "auto-rickshaw"
+      },
+      {
+        "id": "m02_cp2",
+        "type": "DRIVE_TO_LOCATION",
+        "description": "Drive to Checkpoint 2 (New Market Road)",
+        "anchor": { "x": -18, "z": -24 },
+        "radius": 7.0,
+        "vehicleType": "auto-rickshaw"
+      },
+      {
+        "id": "m02_return_rafiq",
+        "type": "RETURN_TO_CONTACT",
+        "description": "Return to Rafiq",
+        "npcId": "rafiq"
+      }
+    ]
+  },
+  {
+    "id": "M03",
+    "chapterId": "chapter-01",
+    "title": "First Income",
+    "description": "Complete an Auto-Rickshaw passenger transportation job and report back to Rafiq.",
+    "giver": "rafiq",
+    "prerequisites": ["M02"],
+    "minLevel": 1,
+    "startAnchor": { "x": 6, "z": -6 },
+    "rewards": { "money": 75, "xp": 40 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m03_job",
+        "type": "COMPLETE_JOB",
+        "description": "Complete an EasyBike Passenger Trip job [J]",
+        "jobTypeId": "auto-rickshaw-transport",
+        "count": 1
+      },
+      {
+        "id": "m03_return_rafiq",
+        "type": "RETURN_TO_CONTACT",
+        "description": "Report completion to Rafiq",
+        "npcId": "rafiq"
+      }
+    ]
+  },
+  {
+    "id": "M04",
+    "chapterId": "chapter-01",
+    "title": "Lunch Break",
+    "description": "Visit Karim's grocery shop, talk to Karim, and buy a food item.",
+    "giver": "karim",
+    "prerequisites": ["M03"],
+    "minLevel": 1,
+    "startAnchor": { "x": -16, "z": -14 },
+    "rewards": { "money": 0, "xp": 20 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m04_find_karim",
+        "type": "REACH_LOCATION",
+        "description": "Locate Karim at Padma Corner Grocery",
+        "anchor": { "x": -16, "z": -14 },
+        "radius": 5.0
+      },
+      {
+        "id": "m04_talk_karim",
+        "type": "TALK_TO_NPC",
+        "description": "Talk to Karim",
+        "npcId": "karim",
+        "dialogueId": "karim_lunch"
+      },
+      {
+        "id": "m04_buy_food",
+        "type": "PURCHASE_ITEM",
+        "description": "Purchase Paratha & Bread or Cha at the shop [E]",
+        "itemId": "bread",
+        "fallbackItemIds": ["bread", "tea", "rice_meal", "water"],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "M05",
+    "chapterId": "chapter-01",
+    "title": "Special Delivery",
+    "description": "Meet Karim, collect a special package, and deliver it before the timer expires.",
+    "giver": "karim",
+    "prerequisites": ["M04"],
+    "minLevel": 1,
+    "startAnchor": { "x": -16, "z": -14 },
+    "timeLimitSec": 120,
+    "rewards": { "money": 150, "xp": 50 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m05_meet_karim",
+        "type": "RETURN_TO_CONTACT",
+        "description": "Meet Karim for dispatch instructions",
+        "npcId": "karim"
+      },
+      {
+        "id": "m05_collect",
+        "type": "COLLECT_ITEM",
+        "description": "Collect the special delivery package",
+        "itemId": "delivery_package",
+        "anchor": { "x": -14, "z": -16 },
+        "radius": 4.0
+      },
+      {
+        "id": "m05_deliver",
+        "type": "DELIVER_ITEM",
+        "description": "Deliver the package to the East Market recipient",
+        "itemId": "delivery_package",
+        "anchor": { "x": 30, "z": -10 },
+        "radius": 5.0
+      }
+    ]
+  },
+  {
+    "id": "M06",
+    "chapterId": "chapter-01",
+    "title": "A New Contact",
+    "description": "Get Nila's location from Karim and introduce yourself to Nila.",
+    "giver": "karim",
+    "prerequisites": ["M05"],
+    "minLevel": 1,
+    "startAnchor": { "x": -16, "z": -14 },
+    "rewards": { "money": 0, "xp": 30 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m06_karim",
+        "type": "RETURN_TO_CONTACT",
+        "description": "Check in with Karim for Nila's contact",
+        "npcId": "karim"
+      },
+      {
+        "id": "m06_reach_nila",
+        "type": "REACH_LOCATION",
+        "description": "Travel to Nila's location",
+        "anchor": { "x": 20, "z": 12 },
+        "radius": 5.0
+      },
+      {
+        "id": "m06_talk_nila",
+        "type": "TALK_TO_NPC",
+        "description": "Speak with Nila",
+        "npcId": "nila",
+        "dialogueId": "nila_intro"
+      }
+    ]
+  },
+  {
+    "id": "M07",
+    "chapterId": "chapter-01",
+    "title": "Against the Clock",
+    "description": "Meet Hasan, collect 3 courier packages, and deliver them to 3 stops before the deadline.",
+    "giver": "hasan",
+    "prerequisites": ["M06"],
+    "minLevel": 1,
+    "startAnchor": { "x": -22, "z": 16 },
+    "timeLimitSec": 180,
+    "rewards": { "money": 300, "xp": 80 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m07_talk_hasan",
+        "type": "TALK_TO_NPC",
+        "description": "Meet Hasan at the courier hub",
+        "npcId": "hasan",
+        "dialogueId": "hasan_brief"
+      },
+      {
+        "id": "m07_collect_all",
+        "type": "PARALLEL",
+        "description": "Collect 3 courier packages",
+        "children": [
+          { "id": "m07_c1", "type": "COLLECT_ITEM", "description": "Collect Package 1", "itemId": "delivery_package", "anchor": { "x": -20, "z": 14 }, "radius": 4.0 },
+          { "id": "m07_c2", "type": "COLLECT_ITEM", "description": "Collect Package 2", "itemId": "delivery_package", "anchor": { "x": -18, "z": 18 }, "radius": 4.0 },
+          { "id": "m07_c3", "type": "COLLECT_ITEM", "description": "Collect Package 3", "itemId": "delivery_package", "anchor": { "x": -24, "z": 14 }, "radius": 4.0 }
+        ]
+      },
+      {
+        "id": "m07_deliver_all",
+        "type": "PARALLEL",
+        "description": "Deliver packages to all 3 stops",
+        "children": [
+          { "id": "m07_d1", "type": "DELIVER_ITEM", "description": "Deliver Stop 1 (South Bazar)", "itemId": "delivery_package", "anchor": { "x": -10, "z": 28 }, "radius": 5.0 },
+          { "id": "m07_d2", "type": "DELIVER_ITEM", "description": "Deliver Stop 2 (East Road)", "itemId": "delivery_package", "anchor": { "x": 26, "z": 4 }, "radius": 5.0 },
+          { "id": "m07_d3", "type": "DELIVER_ITEM", "description": "Deliver Stop 3 (North Turn)", "itemId": "delivery_package", "anchor": { "x": 4, "z": -30 }, "radius": 5.0 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M08",
+    "chapterId": "chapter-01",
+    "title": "The Missing Package",
+    "description": "Meet Imran, investigate 3 clue locations, recover the misplaced crate, and return it to Imran.",
+    "giver": "imran",
+    "prerequisites": ["M07"],
+    "minLevel": 1,
+    "startAnchor": { "x": 14, "z": -24 },
+    "rewards": { "money": 250, "xp": 80 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m08_talk_imran",
+        "type": "TALK_TO_NPC",
+        "description": "Meet Imran to start the search",
+        "npcId": "imran",
+        "dialogueId": "imran_clue"
+      },
+      {
+        "id": "m08_clues",
+        "type": "PARALLEL",
+        "description": "Investigate 3 clue locations",
+        "children": [
+          { "id": "m08_clue1", "type": "INVESTIGATE_LOCATION", "description": "Inspect Clue 1 (Alley Corner)", "anchor": { "x": 22, "z": -28 }, "radius": 4.0 },
+          { "id": "m08_clue2", "type": "INVESTIGATE_LOCATION", "description": "Inspect Clue 2 (Tea Stall)", "anchor": { "x": 8, "z": -36 }, "radius": 4.0 },
+          { "id": "m08_clue3", "type": "INVESTIGATE_LOCATION", "description": "Inspect Clue 3 (Mosque Side)", "anchor": { "x": 26, "z": 32 }, "radius": 4.0 }
+        ]
+      },
+      {
+        "id": "m08_recover",
+        "type": "COLLECT_ITEM",
+        "description": "Locate and collect the missing package",
+        "itemId": "delivery_package",
+        "anchor": { "x": 18, "z": 28 },
+        "radius": 4.5
+      },
+      {
+        "id": "m08_return_imran",
+        "type": "RETURN_TO_CONTACT",
+        "description": "Return the missing package to Imran",
+        "npcId": "imran",
+        "consumeItemId": "delivery_package"
+      }
+    ]
+  },
+  {
+    "id": "M09",
+    "chapterId": "chapter-01",
+    "title": "Business Opportunity",
+    "description": "Prove your reliability to Nila by completing 3 jobs, earning ৳1,500 during the mission, and reaching Level 3.",
+    "giver": "nila",
+    "prerequisites": ["M08"],
+    "minLevel": 2,
+    "startAnchor": { "x": 20, "z": 12 },
+    "rewards": { "money": 400, "xp": 100 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m09_meet_nila",
+        "type": "REACH_LOCATION",
+        "description": "Meet Nila",
+        "anchor": { "x": 20, "z": 12 },
+        "radius": 4.5
+      },
+      {
+        "id": "m09_goals",
+        "type": "PARALLEL",
+        "description": "Complete 3 jobs, earn ৳1,500, and reach Level 3",
+        "children": [
+          { "id": "m09_jobs", "type": "COMPLETE_JOB", "description": "Complete 3 city jobs", "jobTypeId": null, "count": 3 },
+          { "id": "m09_earn", "type": "EARN_MONEY", "description": "Earn ৳1,500 during this mission", "targetAmount": 1500 },
+          { "id": "m09_lvl", "type": "REACH_LEVEL", "description": "Reach Player Level 3", "targetLevel": 3 }
+        ]
+      },
+      {
+        "id": "m09_return_nila",
+        "type": "RETURN_TO_CONTACT",
+        "description": "Return to Nila",
+        "npcId": "nila"
+      }
+    ]
+  },
+  {
+    "id": "M10",
+    "chapterId": "chapter-01",
+    "title": "A New Beginning",
+    "description": "Coordinate with Rafiq and Karim, complete a final delivery & passenger run, and finish Chapter 1 with Nila.",
+    "giver": "nila",
+    "prerequisites": ["M09"],
+    "minLevel": 3,
+    "startAnchor": { "x": 20, "z": 12 },
+    "rewards": { "money": 500, "xp": 150 },
+    "retryable": true,
+    "objectives": [
+      {
+        "id": "m10_contacts",
+        "type": "PARALLEL",
+        "description": "Check in with Rafiq and Karim",
+        "children": [
+          { "id": "m10_rafiq", "type": "RETURN_TO_CONTACT", "description": "Meet Rafiq", "npcId": "rafiq" },
+          { "id": "m10_karim", "type": "RETURN_TO_CONTACT", "description": "Meet Karim", "npcId": "karim" }
+        ]
+      },
+      {
+        "id": "m10_final_job",
+        "type": "COMPLETE_JOB",
+        "description": "Complete 1 Taxi or Delivery contract [J]",
+        "jobTypeId": null,
+        "count": 1
+      },
+      {
+        "id": "m10_talk_nila",
+        "type": "TALK_TO_NPC",
+        "description": "Complete final conversation with Nila",
+        "npcId": "nila",
+        "dialogueId": "nila_finale"
+      }
+    ]
+  }
+]

@@ -12,6 +12,7 @@ import { GeoBuildingGenerator } from './geo/GeoBuildingGenerator.js';
 import { GeoEnvironmentGenerator } from './geo/GeoEnvironmentGenerator.js';
 import { BuildingHeightEstimator } from './geo/BuildingHeightEstimator.js';
 import { LandmarkLoader } from './geo/LandmarkLoader.js';
+import { WorldStreamingManager } from './WorldStreamingManager.js';
 
 /**
  * Coordinates sky, natural daylight, fog, and supports building either
@@ -48,6 +49,13 @@ export class World {
 
     this._lightingInitialized = false;
     this._sunOffset = new THREE.Vector3(54, 78, 38);
+    this.streaming = new WorldStreamingManager({
+      scene: this.scene,
+      rootGroup: this.root,
+      assets: this.assets,
+      physics: this.physics,
+    });
+    this.isStreaming = false;
   }
 
   /**
@@ -68,22 +76,64 @@ export class World {
       GAME_CONFIG.maps[mapId] ?? GAME_CONFIG.maps[GAME_CONFIG.defaultMap];
     this.activeMapId = mapEntry.id;
 
-    if (mapEntry.kind === 'geo') {
+    if (mapEntry.kind === 'streaming') {
+      this.isStreaming = true;
+      const overridesUrl = '/maps/rajshahi/shaheb-bazar/visual-overrides.json';
+      const overrides = await LandmarkLoader.loadOverrides(overridesUrl).catch(() => ({ landmarks: [] }));
+      const customLandmarks = await LandmarkLoader.loadCustomLandmarkModels(overrides.landmarks ?? []).catch(() => new Map());
+
+      await this.streaming.initWorld(mapEntry.url, customLandmarks, overrides);
+      const manifest = this.streaming.manifest;
+      const roadIdx = this.streaming.roadIndex;
+      const bounds = manifest.bounds ?? { width: 1000, depth: 1000 };
+      if (this.physics) {
+        this.physics.setPlayableBounds(bounds.width, bounds.depth);
+      }
+
+      this.mapData = {
+        id: manifest.worldId,
+        name: manifest.name,
+        attribution: manifest.attribution,
+        bounds: {
+          ...bounds,
+          minX: -bounds.width * 0.5,
+          maxX: bounds.width * 0.5,
+          minZ: -bounds.depth * 0.5,
+          maxZ: bounds.depth * 0.5,
+        },
+        roads: roadIdx.roads ?? [],
+        intersections: roadIdx.intersections ?? [],
+        parks: roadIdx.parks ?? [],
+        waterBodies: roadIdx.waterBodies ?? roadIdx.water ?? [],
+        water: roadIdx.water ?? roadIdx.waterBodies ?? [],
+        buildings: [],
+        landmarks: this.streaming.landmarks ?? [],
+        spawn: manifest.spawn ?? { x: 0, y: 0.05, z: 0, yaw: -Math.PI * 0.25 },
+      };
+
+      this.spawnPoint = this.mapData.spawn;
+      this.attribution = manifest.attribution ?? mapEntry.attribution;
+      this.mapName = manifest.name ?? 'Rajshahi City';
+    } else if (mapEntry.kind === 'geo') {
+      this.isStreaming = false;
       this.mapData = await GeoMapLoader.load(mapEntry.url);
-    } else {
+    } else if (mapEntry.kind === 'fictional') {
+      this.isStreaming = false;
       this.mapData = await MapLoader.load(mapEntry.url);
     }
 
-    const bounds = this.mapData.bounds ?? { width: 200, depth: 200 };
-    if (this.physics) {
-      this.physics.setPlayableBounds(bounds.width, bounds.depth);
-    }
+    if (mapEntry.kind !== 'streaming') {
+      const bounds = this.mapData.bounds ?? { width: 200, depth: 200 };
+      if (this.physics) {
+        this.physics.setPlayableBounds(bounds.width, bounds.depth);
+      }
 
-    const terrain = new Terrain(this.assets, {
-      ...bounds,
-      urbanMode: mapEntry.kind === 'geo',
-    });
-    this.root.add(terrain.build());
+      const terrain = new Terrain(this.assets, {
+        ...bounds,
+        urbanMode: mapEntry.kind === 'geo',
+      });
+      this.root.add(terrain.build());
+    }
 
     if (mapEntry.kind === 'geo') {
       const overridesUrl = mapEntry.url.replace(/world\.json$/, 'visual-overrides.json');
@@ -108,7 +158,7 @@ export class World {
       this.spawnPoint = this.mapData.spawn ?? { x: 0, y: 0.05, z: 0, yaw: -Math.PI * 0.25 };
       this.attribution = this.mapData.attribution ?? mapEntry.attribution;
       this.mapName = this.mapData.name ?? 'Shaheb Bazar';
-    } else {
+    } else if (mapEntry.kind === 'fictional') {
       const roadSystem = new RoadSystem(this.assets, this.physics);
       this.root.add(roadSystem.build(this.mapData.roads));
 
@@ -131,8 +181,51 @@ export class World {
     return this.mapData;
   }
 
+  /** Per-frame streaming update when running in chunked streaming mode. */
+  updateStreaming(playerPos, velocity) {
+    if (this.isStreaming) {
+      this.streaming.update(playerPos, velocity);
+    }
+  }
+
+  /** Ensure chunks around a target position are synchronously loaded (used on save restoration). */
+  async ensureStreamingAt(x, z, radius = 1) {
+    if (this.isStreaming) {
+      await this.streaming.ensureChunksAround(x, z, radius);
+    }
+  }
+
+  isPositionChunkReady(x, z) {
+    if (!this.isStreaming) return true;
+    return this.streaming.isPositionChunkReady(x, z);
+  }
+
+  /** Modulate sky, fog, sun, and hemisphere lighting for Day-Night & Weather. */
+  applyEnvironmentState(lighting, weather) {
+    if (!lighting || !weather) return;
+    const ls = weather.lightScale ?? 1.0;
+    if (this.scene.background instanceof THREE.Color) {
+      this.scene.background.setHex(lighting.skyHex).multiplyScalar(0.55 + 0.45 * ls);
+    }
+    if (this.scene.fog instanceof THREE.Fog) {
+      this.scene.fog.color.setHex(lighting.fogHex).multiplyScalar(0.6 + 0.4 * ls);
+      const baseFar = GAME_CONFIG.world.fogFar;
+      this.scene.fog.far = Math.max(85, baseFar * (weather.fogScale ?? 1.0));
+      this.scene.fog.near = Math.max(25, this.scene.fog.far * 0.35);
+    }
+    if (this.sunLight) {
+      this.sunLight.intensity = lighting.sunIntensity * ls;
+      this.sunLight.color.setHex(lighting.sunHex);
+    }
+    if (this.hemiLight) {
+      this.hemiLight.intensity = lighting.hemiIntensity * (0.7 + 0.3 * ls);
+    }
+  }
+
   /** Dispose world meshes and clear physics colliders when switching maps. */
   clearWorld() {
+    this.streaming?.dispose();
+    this.isStreaming = false;
     this.root.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.geometry?.dispose();

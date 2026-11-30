@@ -13,6 +13,9 @@ export class VehiclePhysics {
   constructor(physicsWorld) {
     this.physics = physicsWorld;
     this._probePos = { x: 0, y: 0, z: 0 };
+    /** @type {((vehicle: any, impactSpeedMs: number) => void) | null} */
+    this.onCollisionImpact = null;
+    this.weatherGripScale = 1.0;
   }
 
   /**
@@ -34,18 +37,26 @@ export class VehiclePhysics {
   }
 
   _stepSub(vehicle, input, dt, allVehicles) {
+    vehicle.condition?.update?.(dt);
+    const condScale = vehicle.condition?.getPerformanceScale?.() ?? 1.0;
+    const fuelEmpty = Boolean(vehicle.fuel?.isEmpty);
+    const weatherGrip = Math.max(0.6, Math.min(1.0, this.weatherGripScale || 1.0));
     const cfg = vehicle.config;
-    const maxForward = cfg.maxSpeedKmh / 3.6;
+    const maxForward = (cfg.maxSpeedKmh / 3.6) * Math.max(0.05, condScale);
     const maxReverse = (cfg.reverseMaxKmh ?? 15) / 3.6;
-    const accel = cfg.acceleration ?? 6.5;
-    const brakeDecel = cfg.brakeDecel ?? 14.0;
-    const handbrakeDecel = cfg.handbrakeDecel ?? 18.0;
+    const accel = (cfg.acceleration ?? 6.5) * condScale * weatherGrip;
+    const brakeDecel = (cfg.brakeDecel ?? 14.0) * weatherGrip;
+    const handbrakeDecel = (cfg.handbrakeDecel ?? 18.0) * weatherGrip;
     const rollingDrag = cfg.rollingDrag ?? 1.4;
 
-    const throttle = Math.max(0, Math.min(1, input.throttle ?? 0));
+    const throttle = (condScale === 0 || fuelEmpty) ? 0 : Math.max(0, Math.min(1, input.throttle ?? 0));
     const brake = Math.max(0, Math.min(1, input.brake ?? 0));
     const steerInput = Math.max(-1, Math.min(1, input.steer ?? 0));
-    const handbrake = Boolean(input.handbrake);
+    const handbrake = Boolean(input.handbrake) || condScale === 0;
+
+    if (vehicle.fuel && vehicle.driver) {
+      vehicle.fuel.consume(Math.abs(vehicle.forwardSpeed) * dt, throttle);
+    }
 
     vehicle.throttleInput = throttle;
     vehicle.isHandbraking = handbrake;
@@ -218,6 +229,7 @@ export class VehiclePhysics {
     }
 
     if (collided) {
+      const impactSpeed = Math.abs(vehicle.forwardSpeed);
       vehicle.position.x += totalPushX;
       vehicle.position.z += totalPushZ;
 
@@ -233,6 +245,7 @@ export class VehiclePhysics {
           vehicle.forwardSpeed = (vehicle.velocity.x * sinY + vehicle.velocity.z * cosY) * 0.85;
         }
       }
+      this.onCollisionImpact?.(vehicle, impactSpeed);
     }
   }
 }
